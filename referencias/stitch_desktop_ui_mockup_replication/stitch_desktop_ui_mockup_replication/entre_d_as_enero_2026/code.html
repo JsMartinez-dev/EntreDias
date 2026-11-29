@@ -1,0 +1,602 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entre días — Enero, 2026</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'sage-accent': '#6B785B',
+        'sage-soft': '#DCE2D7',
+        'sidebar-surface': '#ECE9E1',
+        'tile-surface': '#ECE9E0',
+        'paper-note': '#F2EDE3',
+        'tape-warm': '#E3D8C3',
+        'macos-red': '#FF5F56',
+        'macos-yellow': '#FFBD2E',
+        'macos-green': '#27C93F',
+        'light-primary': '#47533A',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#5F6B51',
+        'light-on-primary-container': '#DEEBCB',
+        'light-secondary': '#5B6054',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#DDE1D2',
+        'light-on-secondary-container': '#606458',
+        'light-tertiary': '#614756',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#7B5F6E',
+        'light-on-tertiary-container': '#FFDDED',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FCF9F4',
+        'light-on-background': '#1C1C19',
+        'light-surface': '#FCF9F4',
+        'light-surface-dim': '#DCDAD5',
+        'light-surface-bright': '#FCF9F4',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F3EE',
+        'light-surface-container': '#F0EDE9',
+        'light-surface-container-high': '#EBE8E3',
+        'light-surface-container-highest': '#E5E2DD',
+        'light-on-surface': '#1C1C19',
+        'light-surface-variant': '#E2E3D8',
+        'light-on-surface-variant': '#454840',
+        'light-outline': '#76786F',
+        'light-outline-variant': '#C6C7BD',
+        'light-inverse-surface': '#31302D',
+        'light-inverse-on-surface': '#F3F0EB',
+        'light-inverse-primary': '#BECBAC',
+        'dark-primary': '#BECBAC',
+        'dark-on-primary': '#29341E',
+        'dark-primary-container': '#5F6B51',
+        'dark-on-primary-container': '#DEEBCB',
+        'dark-secondary': '#C4C8B9',
+        'dark-on-secondary': '#2D3227',
+        'dark-secondary-container': '#484D41',
+        'dark-on-secondary-container': '#B9BDAF',
+        'dark-tertiary': '#E0BDCE',
+        'dark-on-tertiary': '#402937',
+        'dark-tertiary-container': '#7B5F6E',
+        'dark-on-tertiary-container': '#FFDDED',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131411',
+        'dark-on-background': '#E5E2DD',
+        'dark-surface': '#131411',
+        'dark-surface-dim': '#131411',
+        'dark-surface-bright': '#3A3936',
+        'dark-surface-container-lowest': '#0E0E0C',
+        'dark-surface-container-low': '#1C1C19',
+        'dark-surface-container': '#20201D',
+        'dark-surface-container-high': '#2A2A27',
+        'dark-surface-container-highest': '#353532',
+        'dark-on-surface': '#E5E2DD',
+        'dark-surface-variant': '#454840',
+        'dark-on-surface-variant': '#C6C7BD',
+        'dark-outline': '#8F9288',
+        'dark-outline-variant': '#454840',
+        'dark-inverse-surface': '#E5E2DD',
+        'dark-inverse-on-surface': '#31302D',
+        'dark-inverse-primary': '#566249',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant"', 'sans-serif'],
+        'script': ['"Caveat"', 'sans-serif'],
+        'headline': ['"Cormorant"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'script-lg': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '500' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-editorial': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,500;0,600;1,500;1,600&amp;family=Lato:wght@400;500;600;700&amp;family=Caveat:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .torn-paper-edge {
+      clip-path: polygon(
+        0% 2%, 3% 0%, 7% 2%, 12% 0%, 18% 1%, 24% 0%, 31% 2%, 38% 0%, 46% 1%, 53% 0%, 61% 2%, 68% 0%, 75% 1%, 82% 0%, 89% 2%, 95% 0%, 100% 2%,
+        99% 12%, 100% 25%, 98% 39%, 100% 54%, 99% 68%, 100% 82%, 98% 97%,
+        94% 100%, 88% 98%, 81% 100%, 74% 98%, 66% 100%, 58% 99%, 50% 100%, 42% 98%, 34% 100%, 26% 99%, 18% 100%, 11% 98%, 4% 100%, 0% 97%,
+        1% 83%, 0% 69%, 2% 55%, 0% 40%, 1% 26%, 0% 12%
+      );
+    }
+    .journal-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .journal-scroll::-webkit-scrollbar-track {
+      background: #EBE8E3;
+      border-radius: 9999px;
+    }
+    .journal-scroll::-webkit-scrollbar-thumb {
+      background: #C6C7BD;
+      border-radius: 9999px;
+    }
+    .journal-scroll::-webkit-scrollbar-thumb:hover {
+      background: #6B785B;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-light-surface text-light-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Persistent Desktop Sidebar -->
+    <aside class="w-60 shrink-0 min-h-[1024px] bg-sidebar-surface border-r border-light-outline-variant/50 flex flex-col px-lg py-md select-none" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <!-- Window Controls & Collapse -->
+      <div class="flex items-center justify-between mb-lg">
+        <div class="flex items-center gap-sm" aria-label="Controles de ventana">
+          <span class="w-3 h-3 rounded-full bg-macos-red inline-block"></span>
+          <span class="w-3 h-3 rounded-full bg-macos-yellow inline-block"></span>
+          <span class="w-3 h-3 rounded-full bg-macos-green inline-block"></span>
+        </div>
+        <button type="button" aria-label="Contraer barra lateral" class="text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-sm">arrow_back</span>
+        </button>
+      </div>
+
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-md mb-xl px-xs">
+        <div class="w-10 h-10 rounded-full bg-sage-soft flex items-center justify-center text-sage-accent shrink-0 border border-light-outline-variant/40">
+          <span class="material-symbols-outlined text-headline-md">spa</span>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-xs">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface leading-none">Entre días</span>
+            <span class="material-symbols-outlined text-body-sm text-light-on-surface-variant">favorite</span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant mt-xs">Mi diario de vida</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tree -->
+      <nav aria-label="Navegación principal" class="flex-1 flex flex-col gap-xs overflow-y-auto">
+        <a href="#inicio" class="flex items-center gap-md px-sm py-xs rounded-md text-light-on-surface hover:bg-sage-soft/50 transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md text-sage-accent" style="font-variation-settings: &#39;FILL&#39; 1;">home</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Inicio</span>
+        </a>
+
+        <!-- Mi vida expandable group -->
+        <div class="flex flex-col gap-xs">
+          <button type="button" class="flex items-center justify-between w-full px-sm py-xs rounded-md text-light-on-surface hover:bg-sage-soft/50 transition-colors duration-state-change">
+            <span class="flex items-center gap-md">
+              <span class="material-symbols-outlined text-title-md text-light-on-surface-variant">psychiatry</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Mi vida</span>
+            </span>
+            <span class="material-symbols-outlined text-title-sm text-light-on-surface-variant">keyboard_arrow_down</span>
+          </button>
+
+          <!-- 2026 expanded -->
+          <div class="flex flex-col gap-xs pl-sm">
+            <button type="button" class="flex items-center justify-between w-full px-sm py-xs rounded-md text-light-on-surface hover:bg-sage-soft/50 transition-colors duration-state-change">
+              <span class="flex items-center gap-sm">
+                <span class="material-symbols-outlined text-title-sm text-light-on-surface-variant">keyboard_arrow_down</span>
+                <span class="material-symbols-outlined text-title-sm text-light-on-surface-variant">calendar_month</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">2026</span>
+              </span>
+              <span class="material-symbols-outlined text-title-sm text-light-on-surface-variant">keyboard_arrow_up</span>
+            </button>
+
+            <!-- Months list -->
+            <div class="flex flex-col gap-xs pl-lg">
+              <a href="#enero" aria-current="page" class="flex items-center gap-sm px-md py-xs rounded-md bg-sage-soft text-light-on-surface">
+                <span class="material-symbols-outlined text-body-md text-light-primary">calendar_today</span>
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Enero</span>
+              </a>
+              <a href="#febrero" class="flex items-center gap-sm px-md py-xs rounded-md text-light-on-surface-variant hover:bg-sage-soft/40 transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-body-md">calendar_today</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">Febrero</span>
+              </a>
+              <a href="#marzo" class="flex items-center gap-sm px-md py-xs rounded-md text-light-on-surface-variant hover:bg-sage-soft/40 transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-body-md">calendar_today</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">Marzo</span>
+              </a>
+              <a href="#abril" class="flex items-center gap-sm px-md py-xs rounded-md text-light-on-surface-variant hover:bg-sage-soft/40 transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-body-md">calendar_today</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">Abril</span>
+              </a>
+              <a href="#mayo" class="flex items-center gap-sm px-md py-xs rounded-md text-light-on-surface-variant hover:bg-sage-soft/40 transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-body-md">calendar_today</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">Mayo</span>
+              </a>
+              <a href="#junio" class="flex items-center gap-sm px-md py-xs rounded-md text-light-on-surface-variant hover:bg-sage-soft/40 transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-body-md">calendar_today</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">Junio</span>
+              </a>
+              <a href="#julio" class="flex items-center gap-sm px-md py-xs rounded-md text-light-on-surface-variant hover:bg-sage-soft/40 transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-body-md">calendar_today</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">Julio</span>
+              </a>
+              <a href="#agosto" class="flex items-center gap-sm px-md py-xs rounded-md text-light-on-surface-variant hover:bg-sage-soft/40 transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-body-md">calendar_today</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">Agosto</span>
+              </a>
+              <a href="#septiembre" class="flex items-center gap-sm px-md py-xs rounded-md text-light-on-surface-variant hover:bg-sage-soft/40 transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-body-md">calendar_today</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">Septiembre</span>
+              </a>
+              <a href="#octubre" class="flex items-center gap-sm px-md py-xs rounded-md text-light-on-surface-variant hover:bg-sage-soft/40 transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-body-md">calendar_today</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">Octubre</span>
+              </a>
+              <a href="#noviembre" class="flex items-center gap-sm px-md py-xs rounded-md text-light-on-surface-variant hover:bg-sage-soft/40 transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-body-md">calendar_today</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">Noviembre</span>
+              </a>
+              <a href="#diciembre" class="flex items-center gap-sm px-md py-xs rounded-md text-light-on-surface-variant hover:bg-sage-soft/40 transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-body-md">calendar_today</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md">Diciembre</span>
+              </a>
+            </div>
+
+            <!-- 2027 & 2028 collapsed -->
+            <button type="button" class="flex items-center gap-sm w-full px-sm py-xs rounded-md text-light-on-surface-variant hover:bg-sage-soft/40 transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-sm">chevron_right</span>
+              <span class="material-symbols-outlined text-title-sm">calendar_month</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">2027</span>
+            </button>
+            <button type="button" class="flex items-center gap-sm w-full px-sm py-xs rounded-md text-light-on-surface-variant hover:bg-sage-soft/40 transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-sm">chevron_right</span>
+              <span class="material-symbols-outlined text-title-sm">calendar_month</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">2028</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Secondary Sections -->
+        <div class="flex flex-col gap-xs mt-md pt-md border-t border-light-outline-variant/40">
+          <a href="#resumenes" class="flex items-center gap-md px-sm py-xs rounded-md text-light-on-surface-variant hover:bg-sage-soft/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md">bar_chart</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Resúmenes</span>
+          </a>
+          <a href="#tablero" class="flex items-center gap-md px-sm py-xs rounded-md text-light-on-surface-variant hover:bg-sage-soft/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md">star</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Tablero de sueños</span>
+          </a>
+          <a href="#cartas" class="flex items-center gap-md px-sm py-xs rounded-md text-light-on-surface-variant hover:bg-sage-soft/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md">mail</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Cartas al futuro</span>
+          </a>
+          <a href="#recuerdo-hoy" class="flex items-center gap-md px-sm py-xs rounded-md text-light-on-surface-variant hover:bg-sage-soft/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md">history</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Un día como hoy</span>
+          </a>
+          <a href="#mapa" class="flex items-center gap-md px-sm py-xs rounded-md text-light-on-surface-variant hover:bg-sage-soft/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md">favorite</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Mapa emocional</span>
+          </a>
+          <a href="#favoritos" class="flex items-center gap-md px-sm py-xs rounded-md text-light-on-surface-variant hover:bg-sage-soft/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md">bookmark</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Favoritos</span>
+          </a>
+          <a href="#papelera" class="flex items-center gap-md px-sm py-xs rounded-md text-light-on-surface-variant hover:bg-sage-soft/40 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md">delete</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Papelera</span>
+          </a>
+        </div>
+      </nav>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col bg-light-surface">
+
+      <!-- Top Header Bar -->
+      <header class="h-12 px-2xl flex items-center justify-between border-b border-light-outline-variant/40 shrink-0">
+        <nav aria-label="Ruta de navegación" class="flex items-center gap-sm text-light-on-surface-variant">
+          <span class="material-symbols-outlined text-title-sm">psychiatry</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Mi vida</span>
+          <span class="material-symbols-outlined text-body-sm">chevron_right</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">2026</span>
+          <span class="material-symbols-outlined text-body-sm">chevron_right</span>
+          <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Enero</span>
+        </nav>
+
+        <div class="flex items-center gap-lg">
+          <button type="button" aria-label="Buscar en el diario" class="text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md">search</span>
+          </button>
+          <button type="button" aria-label="Notificaciones" class="relative text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md">notifications</span>
+            <span class="absolute top-0 right-0 w-2 h-2 rounded-full bg-macos-red"></span>
+          </button>
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrA_-Hl0jIoseZBqQYILtm7z09KE8UpAFVI3J823aBB65KU2fhJXsWhMQETyONs-M7XsT2Hmzr94RL33P7nazHt9Gtg3USj6ZBoToHZ6VALFgJG8MzEA00smA0uktav6pzs9y3VmIRbml2BoJGYvBFqdqh0jyEBCH4M_zOwuEpXFfXiG8H94SwdttHdGU0_Ncu_WI9R1Npz3kGdvM1IlUgw3lhhqSvfgMVXhY2hrVbQ3ps1iUIE" alt="Perfil de usuario" class="w-7 h-7 rounded-full object-cover border border-light-outline-variant/60">
+        </div>
+      </header>
+
+      <!-- Main Journal Canvas -->
+      <main class="flex-1 px-2xl py-lg max-w-6xl w-full mx-auto flex flex-col gap-xl">
+
+        <!-- Hero Cover Banner -->
+        <section aria-label="Portada del mes" class="relative">
+          <div class="h-44 w-full rounded-lg overflow-hidden border border-light-outline-variant/40 shadow-sm relative">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDBI-H60t_mXcgmYdmEK6T_Dv27yTpEd3nVYmMHrGgANzeHR8AuwINZFY2R4bV87A0RWcWtjmXfTY0sO8nWm0AS-eeja_suBuD3IsDr7J0T2xLBQhfk8Gcnvh6pz_vkuWn7M-rvkEVDjt3OoMNSFhB6o2sUSE3fsu82ofIVENUWRTKHBty_n4TBm9pQXWbxJShrAPcDcPFP8CZ8RpbSXMT3Mcnf43Vs1HRF_hoak7h60Gx7YiILZRKKsN3x-sFb" alt="Flores blancas sobre agua iluminada por el sol" class="w-full h-full object-cover">
+            <!-- COMPONENT: button-with-icon -->
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="absolute bottom-md right-md inline-flex items-center gap-sm px-md py-xs rounded-md bg-light-surface-container-lowest/90 border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-lowest transition-colors duration-state-change ease-state-change shadow-sm">
+              <span class="material-symbols-outlined text-title-sm text-light-on-surface-variant" aria-hidden="true">image</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Cambiar portada</span>
+            </button>
+          </div>
+
+          <!-- Overlapping Avatar & Month Title Row -->
+          <div class="flex items-start justify-between gap-lg px-lg pt-md relative z-10">
+            <div class="flex items-start gap-xl">
+              <div class="-mt-14 w-24 h-24 rounded-lg bg-light-surface-container-lowest p-xs shadow-md border border-light-outline-variant/50 shrink-0">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCzc2XlYJLugH8ilpbMJ3rmYc_NyKgp3__Svcl9ReormvRv38uz9nmK8A3a8ZQ4RY4o6PwQx_x0PgZj6H9xuWF6M6OibneJ_1VdLjhNMHCyIYfsX-A5LkmWTtgQGdUKD43XG-lya_h1Y9Qn-JfkxSA3ce-Tda5mR7kajZHHEL44-7E_L6dwqzqC2ldlPRGqPoWdYlr80SoHlIjGJM3oXswbZNQsA7YxIK7jOAVPRoP1ePOWS0g" alt="Lirio blanco de enero" class="w-full h-full object-cover rounded-md">
+              </div>
+              <div>
+                <!-- COMPONENT: typography-display -->
+                <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display italic text-display-lg text-light-primary">Enero, 2026</h1>
+                <p data-design-text-token="script-lg" class="font-script text-script-lg text-light-on-surface-variant mt-xs">
+                  Un nuevo ciclo, la misma yo, con más calma ♡
+                </p>
+              </div>
+            </div>
+
+            <!-- Month Switcher Pill -->
+            
+          </div>
+        </section>
+
+        <!-- Main Content Grid -->
+        <div class="grid grid-cols-12 gap-x-xl gap-y-lg items-stretch">
+
+          <!-- Row 1 Left: Stacked Polaroid Photo Card (stretches to bottom of Favoritos row) -->
+          <section aria-label="Foto destacada del mes" class="col-span-4 relative pt-md px-sm flex flex-col">
+            <!-- Masking tape -->
+            <div class="w-16 h-5 bg-tape-warm/85 mx-auto -mb-3 relative z-30 -rotate-1 shadow-xs shrink-0"></div>
+            <!-- Back stacked polaroids -->
+            <div class="relative flex-1 flex flex-col">
+              <div class="absolute inset-0 bg-light-surface-container-lowest rounded-sm border border-light-outline-variant/60 shadow-sm -rotate-3 translate-y-1"></div>
+              <div class="absolute inset-0 bg-light-surface-container-lowest rounded-sm border border-light-outline-variant/60 shadow-sm rotate-2 translate-x-1"></div>
+              <!-- Front Polaroid -->
+              <figure class="relative z-10 flex-1 flex flex-col bg-light-surface-container-lowest p-md pb-2xl rounded-sm border border-light-outline-variant/60 shadow-md">
+                <div class="relative flex-1 min-h-48 overflow-hidden">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrAT1jdIqmFl0SV21eaEkq5LSulAGjkX9bQ0UIIgut2GQEbTlO5-txwS8YAsYtqkQwxtzBgxxhjnKmjUCZfrTI_xsUXRDskmfO4BIQHTalA-Zt3mNp60Ro3XgjCX71f9NH-5mBfT_xVQGvejQT3tR6fvKJZ9WT4FKtiLghWOj_YwYlXLrsu_coKMQw1YHJgEJiWl_beuCHDWqXZlUQk_4sOUy9GhbZho5vyd-bFwVQYKKQSFszvPNMJH" alt="Atardecer en el mar" class="absolute inset-0 w-full h-full object-cover">
+                </div>
+                <!-- Hand-drawn heart outline on polaroid margin -->
+                <svg viewBox="0 0 36 32" fill="none" class="w-8 h-8 absolute bottom-sm right-lg text-light-outline/60" aria-hidden="true">
+                  <path d="M18 29C18 29 4 20.5 4 10.5C4 6.3 7.2 3 11.2 3C13.9 3 16.4 4.5 18 6.9C19.6 4.5 22.1 3 24.8 3C28.8 3 32 6.3 32 10.5C32 20.5 18 29 18 29Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+              </figure>
+            </div>
+          </section>
+
+          <!-- Row 1 Right: Playlist + Quote & 6 Quick-Access Category Tiles -->
+          <div class="col-span-8 flex flex-col justify-between gap-lg">
+
+            <!-- Top Row: Music Player & Torn Paper Quote -->
+            <div class="grid grid-cols-12 gap-lg items-stretch">
+
+              <!-- Music Player Card -->
+              <!-- COMPONENT: card-action -->
+              <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="col-span-7 bg-light-surface-container-low border border-light-outline-variant/60 rounded-lg p-lg shadow-sm flex flex-col justify-between gap-md">
+                <div class="flex items-center gap-lg">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrDKH8HS5fjxpoQKVrEzfh9NdLOoTNEtod0x5RK1TOgIebUPt3RHG9izUuH9zd4RVz_ugcdlqrOzVns3nhyWOrD7a_i_rsT6Fit9sao22KPAjs5ZYr82pebmymfhnAltKxsdd6-KiJAV8sLDBlZTqM7jXAQZZFqmQs3CspsDubQfmLBAu4GnuRCa1NWV8HpLZXgcJhY1t8CX-XrQONp5JwESZfORC7tuJIq4CQ0mGQ2gDsNEInrPlVCL" alt="Portada de playlist de enero" class="w-24 h-24 rounded-md object-cover shrink-0 border border-light-outline-variant/40">
+                  <div class="flex-1 min-w-0 flex flex-col gap-sm">
+                    <div class="flex items-start justify-between gap-sm">
+                      <div class="min-w-0">
+                        <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface whitespace-nowrap">Mi playlist de enero ♡</h2>
+                        <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">12 canciones • 46 min</p>
+                      </div>
+                      <div class="flex items-center gap-xs text-light-on-surface-variant shrink-0">
+                        <button type="button" aria-label="Me gusta" class="hover:text-sage-accent transition-colors duration-state-change">
+                          <span class="material-symbols-outlined text-title-sm">favorite</span>
+                        </button>
+                        <button type="button" aria-label="Ver lista de reproducción" class="hover:text-light-on-surface transition-colors duration-state-change">
+                          <span class="material-symbols-outlined text-title-sm">playlist_play</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <!-- Playback Controls -->
+                    <div class="flex items-center justify-center gap-lg pt-xs">
+                      <button type="button" aria-label="Aleatorio" class="text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">
+                        <span class="material-symbols-outlined text-title-sm">shuffle</span>
+                      </button>
+                      <button type="button" aria-label="Canción anterior" class="text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">
+                        <span class="material-symbols-outlined text-title-md">skip_previous</span>
+                      </button>
+                      <!-- COMPONENT: button-icon -->
+                      <button id="playlist-play-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Reproducir o pausar" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-sage-accent text-light-on-primary hover:bg-light-primary transition-colors duration-state-change ease-state-change shadow-xs">
+                        <span id="playlist-play-icon" class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+                      </button>
+                      <button type="button" aria-label="Siguiente canción" class="text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">
+                        <span class="material-symbols-outlined text-title-md">skip_next</span>
+                      </button>
+                      <button type="button" aria-label="Repetir" class="text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">
+                        <span class="material-symbols-outlined text-title-sm">repeat</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="flex items-center gap-md">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">1:24</span>
+                  <div class="flex-1 h-1.5 rounded-full bg-light-surface-container-highest relative">
+                    <div class="h-full w-2/5 rounded-full bg-sage-accent relative">
+                      <span class="w-2.5 h-2.5 rounded-full bg-sage-accent absolute right-0 top-1/2 -translate-y-1/2 shadow-xs"></span>
+                    </div>
+                  </div>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">3:56</span>
+                </div>
+              </article>
+
+              <!-- Torn Paper Quote Card -->
+              <aside class="col-span-5 bg-paper-note torn-paper-edge p-xl shadow-sm relative flex items-center overflow-hidden border border-light-outline-variant/40">
+                <blockquote class="relative z-10 pr-2xl">
+                  <p data-design-text-token="body-editorial" class="font-headline italic text-body-editorial text-light-on-surface text-pretty">
+                    “Enero me recuerda que siempre puedo empezar de nuevo.”
+                  </p>
+                </blockquote>
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrD3Wrwf7DNdpb0hRK_raxFG58akXrkZPYdTxk5PSLzqyPSKoCzG4NrwaYiy6draaVmT9w9HtkG2MDoXR2ZwZ81KTow_SFCwBdgXgaYDSrO3aP9hX8YaOC2tNkYhuEX5akgeuS3a8Cfw8M4Tm_eLCpWzczm1yKGhzn3JB5rAKh3DRSvTGOvz65M801F5a3TqGZvWp5tp7tYm-LLtBDHc5YS7Wa5xyBsoySzlN2JGTwdvB1fXichqBEeTiJQbvw" alt="Flor silvestre prensada" class="w-24 h-36 object-contain absolute right-xs top-xs mix-blend-multiply brightness-110 contrast-110 pointer-events-none">
+                <div class="w-12 h-4 bg-tape-warm/90 rotate-12 absolute bottom-md right-md pointer-events-none shadow-xs"></div>
+              </aside>
+            </div>
+
+            <!-- Middle Row: 6 Quick-Access Category Tiles -->
+            <section aria-label="Secciones del mes" class="grid grid-cols-6 gap-md">
+              <!-- COMPONENT: card-interactive -->
+              <a href="#favoritos" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="min-w-0 flex flex-col items-center justify-center gap-sm py-lg px-xs rounded-md bg-tile-surface border border-light-outline-variant/50 hover:bg-sage-soft/60 transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-headline-md text-light-on-surface-variant">favorite</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Favoritos</span>
+              </a>
+              <a href="#recuerdos" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="min-w-0 flex flex-col items-center justify-center gap-sm py-lg px-xs rounded-md bg-tile-surface border border-light-outline-variant/50 hover:bg-sage-soft/60 transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-headline-md text-light-on-surface-variant">photo_camera</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Recuerdos</span>
+              </a>
+              <a href="#diario" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="min-w-0 flex flex-col items-center justify-center gap-sm py-lg px-xs rounded-md bg-tile-surface border border-light-outline-variant/50 hover:bg-sage-soft/60 transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-headline-md text-light-on-surface-variant">menu_book</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Diario</span>
+              </a>
+              <a href="#aprendizajes" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="min-w-0 flex flex-col items-center justify-center gap-sm py-lg px-xs rounded-md bg-tile-surface border border-light-outline-variant/50 hover:bg-sage-soft/60 transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-headline-md text-light-on-surface-variant">eco</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Aprendizajes</span>
+              </a>
+              <a href="#objetivos" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="min-w-0 flex flex-col items-center justify-center gap-sm py-lg px-xs rounded-md bg-tile-surface border border-light-outline-variant/50 hover:bg-sage-soft/60 transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-headline-md text-light-on-surface-variant">target</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Objetivos</span>
+              </a>
+              <a href="#resumen" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="min-w-0 flex flex-col items-center justify-center gap-sm py-lg px-xs rounded-md bg-tile-surface border border-light-outline-variant/50 hover:bg-sage-soft/60 transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-headline-md text-light-on-surface-variant">auto_awesome</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Resumen</span>
+              </a>
+            </section>
+          </div>
+
+          <!-- Row 2 Left: Intenciones del mes Card (starts aligned with Así se sintió este mes) -->
+          <section class="col-span-4 bg-light-surface-container-low border border-light-outline-variant/60 rounded-lg p-xl shadow-sm h-full">
+            <header class="flex items-center gap-sm mb-lg">
+              <span class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">target</span>
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Intenciones del mes</h2>
+            </header>
+
+            <!-- COMPONENT: checkbox-group -->
+            <fieldset data-component-id="checkbox-group" data-component-type="checkbox" data-component-variant="group" class="flex flex-col gap-md max-h-36 overflow-y-scroll pr-sm journal-scroll">
+              <label class="inline-flex items-center gap-md cursor-pointer select-none">
+                <input type="checkbox" name="intentions" value="ejercicio" checked class="w-4 h-4 rounded-sm border-light-outline-variant text-sage-accent focus:ring-sage-accent bg-light-surface-container-lowest">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Volver a mi rutina de ejercicio</span>
+              </label>
+              <label class="inline-flex items-center gap-md cursor-pointer select-none">
+                <input type="checkbox" name="intentions" value="libro" class="w-4 h-4 rounded-sm border-light-outline-variant text-sage-accent focus:ring-sage-accent bg-light-surface-container-lowest">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Leer al menos un libro</span>
+              </label>
+              <label class="inline-flex items-center gap-md cursor-pointer select-none">
+                <input type="checkbox" name="intentions" value="alimentacion" checked class="w-4 h-4 rounded-sm border-light-outline-variant text-sage-accent focus:ring-sage-accent bg-light-surface-container-lowest">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Cuidar mi alimentación</span>
+              </label>
+              <label class="inline-flex items-center gap-md cursor-pointer select-none">
+                <input type="checkbox" name="intentions" value="creativos" class="w-4 h-4 rounded-sm border-light-outline-variant text-sage-accent focus:ring-sage-accent bg-light-surface-container-lowest">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Tener más planes creativos</span>
+              </label>
+              <label class="inline-flex items-center gap-md cursor-pointer select-none">
+                <input type="checkbox" name="intentions" value="orden" class="w-4 h-4 rounded-sm border-light-outline-variant text-sage-accent focus:ring-sage-accent bg-light-surface-container-lowest">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Mantener mi espacio en orden</span>
+              </label>
+            </fieldset>
+          </section>
+
+          <!-- Row 2 Right: Así se sintió este mes -->
+          <!-- COMPONENT: card-elevated -->
+          <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="col-span-8 bg-light-surface-container-low border border-light-outline-variant/60 rounded-lg p-xl shadow-sm grid grid-cols-12 gap-lg items-center h-full">
+            <div class="col-span-6">
+              <header class="flex items-center gap-sm mb-md">
+                <span class="material-symbols-outlined text-title-md text-sage-accent" aria-hidden="true">edit</span>
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Así se sintió este mes</h2>
+              </header>
+              <p data-design-text-token="body-editorial" class="font-headline italic text-body-editorial text-light-on-surface-variant text-pretty">
+                Enero fue un mes de transición. Volví a mis rutinas, me sentí más tranquila y con muchas ganas de crear. Fue un mes de orden, de planes simples y de reconectar conmigo.
+              </p>
+            </div>
+
+            <div class="col-span-6 grid grid-cols-3 gap-md">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBSs7K_P9WpxMtgsViCsQxgexkCCH0cjWVaKaOWDaeXZVYIwrAtZo808uDbEM38eiWtAqqY-MI_EJRaV-LnBAkXPOumEAvSzUGoZwVLgTPZVYkzozOpVxAr_vkknqU5i-pkxRjAXJxEti0U49IPq3uP6Gq4ef7cfe3UAUmbwjRz3_26RKaqlIx8ofQlLl8jMIi9izJ0kEdAe1QFMiQ73w7OAy1Iaaw0CsW5EQHV2OrElDAqjsu2" alt="Matcha latte, libro abierto y fresas" class="w-full aspect-square object-cover rounded-md border border-light-outline-variant/40">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDlFLhoi0guu7bKhSMwFyaNhte83xajkyER_hKAVdDgJBDqcBp-CPcj3qBW2Y4DPrkrfNx3iyk-Bz6TXr9mBCQs6ldKkDmaw4bP0CzuySUAPr2HleUnl6Nmj8ZUHZpOejamidVrZo9bTOPipi1OsBHnazSXLlRIl7S2mICpwylYmgE7hbellggNycj_4y_a9WnozOB8m6OXgB12DY7YAas2hSixegJFlI7S7M_EX0G4hRA4nNCJKSE8ww" alt="Cielo pastel al atardecer con luna creciente" class="w-full aspect-square object-cover rounded-md border border-light-outline-variant/40">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCNBszUhtOk38gcNDUfq05uf8OCSopezPj7kOClUu16mJi1VGjOn4Xbr64HIFuLJk6ay5XF_w_6F0Db927QdaCYFbUk94v8KzLOzbY59ZBbWof10EpE8KiwJsfHbtnpfswZv_E0XpbgDUjlGtVwX0khMc-YmONWxGAaTdvGlX1dZLp9Y-P_SQzO5-xgWMNP06_TKRbwRAjIr6OiPeSK4dR0Pg2amBCxFIScZ-5648a5ImJXNebpIzQq" alt="Habitación soleada con cortinas blancas" class="w-full aspect-square object-cover rounded-md border border-light-outline-variant/40">
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const playBtn = document.getElementById('playlist-play-btn');
+      const playIcon = document.getElementById('playlist-play-icon');
+      if (playBtn && playIcon) {
+        let isPlaying = false;
+        playBtn.addEventListener('click', function () {
+          isPlaying = !isPlaying;
+          playIcon.textContent = isPlaying ? 'pause' : 'play_arrow';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
