@@ -1,16 +1,16 @@
 # Registro de decisiones
 
-| ID | Decisión | Estado |
-|---|---|---|
-| ADR-001 | Monolito modular, Java 21 / Spring Boot | Stack aceptado; detalles pendientes |
-| ADR-002 | PostgreSQL Neon + R2 privado | Stack aceptado; cuotas por verificar |
-| ADR-003 | BlockNote + JSONB | Selección tecnológica solicitada |
-| ADR-004 | React TS + Vite, Tailwind, TanStack Query, Zustand | Stack propuesto |
-| ADR-005 | Azure Consumption + Vercel + GHCR | Propuesto, no garantía de gratuidad |
-| ADR-006 | Papelera 7 días | Requisito confirmado; purga y referencias por validar |
-| ADR-007 | Autosave y sincronización al reconectar | Confirmado; IndexedDB/Dexie y concurrencia propuestos |
-| ADR-008 | Layout fijo según Stitch | Confirmado; falta diseño fuente |
-| ADR-009 | Resumen mensual sin IA | Confirmado; detalle SPEC-08 |
-| ADR-010 | Borrado de tablero conservando identidad temporal | Propuesta técnica por validar |
+| ID      | Decisión                                           | Estado                                                |
+| ------- | -------------------------------------------------- | ----------------------------------------------------- |
+| ADR-001 | Monolito modular, Java 21 / Spring Boot            | Stack aceptado; detalles pendientes                   |
+| ADR-002 | PostgreSQL Neon + R2 privado                       | Stack aceptado; cuotas por verificar                  |
+| ADR-003 | BlockNote + JSONB                                  | Selección tecnológica solicitada                      |
+| ADR-004 | React TS + Vite, Tailwind, TanStack Query, Zustand | Stack propuesto                                       |
+| ADR-005 | Azure Consumption + Vercel + GHCR                  | Propuesto, no garantía de gratuidad                   |
+| ADR-006 | Papelera 7 días                                    | Requisito confirmado; purga y referencias por validar |
+| ADR-007 | Autosave y sincronización al reconectar            | Confirmado; IndexedDB/Dexie y concurrencia propuestos |
+| ADR-008 | Layout fijo según Stitch                           | Confirmado; falta diseño fuente                       |
+| ADR-009 | Resumen mensual sin IA                             | Confirmado; detalle SPEC-08                           |
+| ADR-010 | Borrado de tablero conservando identidad temporal  | Propuesta técnica por validar                         |
 
 Referencias: https://www.blocknotejs.org/ · https://dexie.org/ · https://tanstack.com/query/latest · https://zustand.docs.pmnd.rs/ · https://developers.cloudflare.com/r2/.
