@@ -5,7 +5,7 @@ Prefijo `/api/v1`. El cliente usa la cookie de sesión y el encabezado `X-Entre-
 | Método | Ruta | Resultado |
 |---|---|---|
 | GET | /health | Disponibilidad de la base |
-| POST | /register | Alta con email, password y code de invitación. Devuelve id y llave de recuperación |
+| POST | /register | Alta con name, email y password. Devuelve id y llave de recuperación |
 | POST | /login | Sesión privada con email y password |
 | POST | /recover | Nueva contraseña con llave de un uso y rotación de llave |
 | GET / POST | /me · /logout | Identidad actual y cierre de sesión |

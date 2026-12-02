@@ -5,9 +5,6 @@ test("diario privado, tablero, módulos y recuperación", async ({
   request,
   context,
 }) => {
-  const code = process.env.TEST_INVITE;
-  if (!code)
-    throw Error("Configura TEST_INVITE para una instancia de prueba aislada.");
   const email = "lectora@example.test",
     password = "Solo-pruebas-2026";
   const errors: string[] = [];
@@ -18,10 +15,11 @@ test("diario privado, tablero, módulos y recuperación", async ({
     data: { email, password },
   });
   if (!login.ok()) {
-    await page.getByRole("button", { name: "Tengo una invitación" }).click();
+    await page.getByRole("button", { name: "Crear cuenta", exact: true }).click();
+    await expect(page.locator("form input")).toHaveCount(3);
+    await page.getByLabel("Nombre", { exact: true }).fill("Valentina");
     await page.getByLabel("Correo", { exact: true }).fill(email);
     await page.getByLabel("Contraseña", { exact: true }).fill(password);
-    await page.getByLabel("Invitación", { exact: true }).fill(code);
     await page.getByRole("button", { name: "Crear mi cuenta" }).click();
     await page.getByRole("button", { name: "Ya la guardé" }).click();
   } else await page.reload();

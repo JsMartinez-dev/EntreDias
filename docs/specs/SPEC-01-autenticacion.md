@@ -10,11 +10,11 @@ Permitir acceso privado y aislamiento de datos.
 
 ## 3. Casos de uso propuestos
 
-### CU-01-01 — Crear cuenta autorizada
+### CU-01-01 — Crear cuenta
 - Actor: Usuaria.
 - Precondición: acceso a la aplicación y requisitos del flujo correspondiente.
-- Flujo principal: Recibir acceso por invitación o alta controlada; establecer credenciales.
-- Resultado y criterio de aceptación: No existe registro público si no se aprueba; email único; contraseña nunca se almacena en claro.
+- Flujo principal: Completar nombre, correo y contraseña.
+- Resultado y criterio de aceptación: El correo es único y la contraseña se almacena como hash.
 - Alternativa/error: mostrar error comprensible, conservar contenido existente y no revelar recursos ajenos.
 - Estado: implementado en el perfil local.
 
@@ -45,10 +45,10 @@ Permitir acceso privado y aislamiento de datos.
 ## 4. Preguntas para validar con Valentina
 
 **P-01-01. ¿Será exclusivamente para Valentina o habrá más cuentas privadas?**
-- Valentina es la primera usuaria. Cada cuenta adicional requiere invitación y tiene su propio diario.
+- Valentina es la primera usuaria. Cada cuenta tiene su propio diario.
 
 **P-01-02. ¿Prefieres correo y contraseña, Google o invitación?**
-- Correo y contraseña tras consumir una invitación de un uso.
+- Registro con nombre, correo y contraseña. Inicio de sesión con correo y contraseña.
 
 **P-01-03. ¿Cómo quieres recuperar acceso?**
 - Llave privada de recuperación, rotada al utilizarla.

@@ -21,7 +21,6 @@ services:
     environment:
       DATABASE_URL: jdbc:postgresql://postgres:5432/entre_dias
       DATABASE_PASSWORD: ${DATABASE_PASSWORD}
-      INVITE_CODE: ${INVITE_CODE:?Define INVITE_CODE}
 volumes:
   diary:
 

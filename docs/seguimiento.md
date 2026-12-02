@@ -3,7 +3,7 @@
 | Spec | Entrega local |
 |---|---|
 | 00 | Arranque Windows, PostgreSQL, migraciones Flyway, empaquetado de la web y la API, Docker, CI y copia/restauración |
-| 01 | Invitaciones, registro, sesión privada, recuperación de un uso y aislamiento por propietario |
+| 01 | Registro con nombre, correo y contraseña, sesión privada, recuperación de un uso y aislamiento por propietario |
 | 02 | Años y doce meses, portada y metadatos, editor de páginas, borradores y papelera de siete días |
 | 03 | Fotos y audio privados, cuota por cuenta, lectura parcial, persistencia local y adaptador R2 |
 | 04 | Escribir y pegar texto, intercalar fotos y elegir las fotos destacadas del mes |

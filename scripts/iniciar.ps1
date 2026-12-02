@@ -8,13 +8,12 @@ $secretFile=Join-Path $Datos 'local.json'
 if(!(Test-Path $secretFile)){
  $rng=[Security.Cryptography.RandomNumberGenerator]::Create()
  function New-Secret {$bytes=New-Object byte[] 32;$rng.GetBytes($bytes);[Convert]::ToBase64String($bytes)}
- $config=@{db=New-Secret;invite=New-Secret}
+ $config=@{db=New-Secret}
  $config | ConvertTo-Json | Set-Content $secretFile -Encoding Ascii
 }
 $config=Get-Content $secretFile -Raw | ConvertFrom-Json
 $env:DATABASE_USER='diario'
 $env:DATABASE_PASSWORD=$config.db
-$env:INVITE_CODE=$config.invite
 $env:PGPASSWORD=$config.db
 $env:DATABASE_URL="jdbc:postgresql://127.0.0.1:$PuertoBD/entre_dias"
 $env:PORT="$Puerto"
@@ -58,9 +57,6 @@ if(!(Ready)){
  for($i=0;$i -lt 90;$i++){if(Ready){break};if($proc.HasExited){throw "La API se detuvo. Consulta $Datos/api.log"};Start-Sleep -Seconds 1}
  if(!(Ready)){throw "La API no respondió. Consulta $Datos/api.log"}
 }
-$count=& "$pg/psql.exe" -h 127.0.0.1 -p $PuertoBD -U diario -d entre_dias -Atc 'select count(*) from account'
-if($LASTEXITCODE){throw 'No se pudo comprobar la cuenta local.'}
-if([int]$count -eq 0){$url+='/#invitacion='+[Uri]::EscapeDataString($config.invite)}
 if(!$SinNavegador){Start-Process $url}
 Write-Output "Entre días disponible en http://127.0.0.1:$Puerto"
 

@@ -10,7 +10,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.server.ResponseStatusException;
@@ -101,6 +100,7 @@ class Access {
   }
 
   record Credentials(String email, String password, String code) {}
+  record Registration(String name, String email, String password) {}
 
   String email(Credentials c) {
     if (
@@ -151,37 +151,27 @@ class Access {
   }
 
   @PostMapping("/register")
-  @Transactional
   Map<String, Object> register(
-    @RequestBody Credentials c,
+    @RequestBody Registration registration,
     HttpServletRequest req
   ) {
+    limit(req);
+    String name = Objects.toString(registration.name(), "").strip();
+    int nameLength = name.codePointCount(0, name.length());
+    if (nameLength < 1 || nameLength > 100) throw error(422);
+    var c = new Credentials(registration.email(), registration.password(), null);
     var email = email(c);
-    String invite = System.getenv("INVITE_CODE");
-    if (c.code() == null || c.code().length() > 180) throw error(403);
-    String codeHash = hash(c.code());
-    if (
-      invite != null &&
-      MessageDigest.isEqual(hash(invite).getBytes(), codeHash.getBytes())
-    ) db.update(
-      "insert into invitation(hash,used) values (?,false) on conflict do nothing",
-      codeHash
-    );
-    if (
-      db.update(
-        "update invitation set used=true where hash=? and used=false",
-        codeHash
-      ) != 1
-    ) throw error(403);
     var id = UUID.randomUUID();
     var recovery = secret();
-    db.update(
-      "insert into account(id,email,password_hash,recovery_hash) values (?,?,?,?)",
+    int created = db.update(
+      "insert into account(id,name,email,password_hash,recovery_hash) values (?,?,?,?,?) on conflict (email) do nothing",
       id,
+      name,
       email,
       password(c),
       hash(recovery)
     );
+    if (created != 1) throw error(409);
     identify(req, id, 0);
     return Map.of("id", id, "recovery", recovery);
   }

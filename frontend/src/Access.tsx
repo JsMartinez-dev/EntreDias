@@ -1,11 +1,8 @@
 import { useState } from "react";
 import { Leaf, ArrowRight, LockKeyhole } from "lucide-react";
-import { api } from "./data";
-const invite =
-  new URLSearchParams(location.hash.slice(1)).get("invitacion") || "";
-if (invite) history.replaceState(null, "", location.pathname);
+import { api, HttpError } from "./data";
 export function Auth({ ready }: { ready: (id: string) => void }) {
-  const [mode, modeSet] = useState(invite ? "register" : "login"),
+  const [mode, modeSet] = useState("login"),
     [err, errSet] = useState(""),
     [busy, busySet] = useState(false),
     [result, setResult] = useState<any>();
@@ -19,7 +16,11 @@ export function Auth({ ready }: { ready: (id: string) => void }) {
       if (res.recovery) setResult(res);
       else ready(res.id);
     } catch (e) {
-      errSet((e as Error).message);
+      errSet(
+        mode === "register" && e instanceof HttpError && e.status === 409
+          ? "Este correo ya tiene una cuenta. Puedes iniciar sesión."
+          : (e as Error).message,
+      );
     } finally {
       busySet(false);
     }
@@ -67,12 +68,25 @@ export function Auth({ ready }: { ready: (id: string) => void }) {
                   : "Recuperar acceso"}
             </h1>
             <form onSubmit={submit}>
+              {mode === "register" && (
+                <label htmlFor="account-name">
+                  Nombre
+                  <input
+                    id="account-name"
+                    name="name"
+                    autoComplete="name"
+                    maxLength={100}
+                    required
+                  />
+                </label>
+              )}
               <label>
                 Correo
                 <input
                   name="email"
                   type="email"
                   autoComplete="username"
+                  spellCheck={false}
                   required
                 />
               </label>
@@ -88,15 +102,10 @@ export function Auth({ ready }: { ready: (id: string) => void }) {
                   required
                 />
               </label>
-              {mode !== "login" && (
+              {mode === "recover" && (
                 <label>
-                  {mode === "register" ? "Invitación" : "Llave de recuperación"}
-                  <input
-                    name="code"
-                    type="password"
-                    defaultValue={mode === "register" ? invite : ""}
-                    required
-                  />
+                  Llave de recuperación
+                  <input name="code" type="password" required />
                 </label>
               )}
               <button disabled={busy}>
@@ -111,7 +120,7 @@ export function Auth({ ready }: { ready: (id: string) => void }) {
             <div className="links">
               {Object.entries({
                 login: "Iniciar sesión",
-                register: "Tengo una invitación",
+                register: "Crear cuenta",
                 recover: "Recuperar acceso",
               })
                 .filter(([k]) => k !== mode)

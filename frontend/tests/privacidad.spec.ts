@@ -4,10 +4,6 @@ test("aislamiento, recuperación de cuenta y medios de un escrito", async ({
   request,
   playwright,
 }) => {
-  test.skip(
-    !process.env.TEST_SECOND_INVITE,
-    "Requiere una segunda invitación de pruebas.",
-  );
   const headers = { "X-Entre-Dias": "journal" },
     baseURL = process.env.TEST_URL || "http://127.0.0.1:8088";
   await request.post("/api/v1/login", {
@@ -24,10 +20,15 @@ test("aislamiento, recuperación de cuenta y medios de un escrito", async ({
     password = "Otra-prueba-2026";
   const registered = await other.post("/api/v1/register", {
     headers,
-    data: { email, password, code: process.env.TEST_SECOND_INVITE },
+    data: { name: "Otra lectora", email, password },
   });
   expect(registered.ok()).toBeTruthy();
   const { recovery, id } = await registered.json();
+  const duplicate = await other.post("/api/v1/register", {
+    headers,
+    data: { name: "Otra lectora", email: email.toUpperCase(), password },
+  });
+  expect(duplicate.status()).toBe(409);
   expect((await other.get(img)).status()).toBe(404);
   expect((await other.get(path)).status()).toBe(404);
   expect(
