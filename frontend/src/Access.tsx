@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Leaf } from "lucide-react";
+import { Brand } from "./Brand";
 import { api, HttpError } from "./data";
 export function Auth({ ready }: { ready: (id: string) => void }) {
   const [mode, modeSet] = useState("login"),
@@ -28,9 +28,7 @@ export function Auth({ ready }: { ready: (id: string) => void }) {
   return (
     <main className="auth">
       <section className="album">
-        <div className="brand">
-          <Leaf /> Entre días
-        </div>
+        <Brand />
         <div className="album-photo">
           <img src="/art/mar.jpg" alt="Atardecer junto al mar" />
         </div>

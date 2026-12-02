@@ -2,14 +2,9 @@ import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { HashRouter, useLocation, useNavigate } from "react-router-dom";
 import { QueryClient } from "@tanstack/react-query";
-import { create } from "zustand";
-import {
-  Leaf,
-  ChevronRight,
-  Menu,
-  X,
-  SkipForward,
-} from "lucide-react";
+import { CalendarDays, ChevronDown, ChevronRight, FilePenLine, House, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, SkipForward, Trash2, X } from "lucide-react";
+import { Brand } from "./Brand";
+import { useJournalAudio } from "./Playlist";
 import { Auth } from "./Access";
 import { Drafts } from "./Drafts";
 import { Month } from "./Month";
@@ -22,24 +17,13 @@ import {
   names,
   setOwner,
   type Board,
-  type Item,
   type Kind,
 } from "./data";
 import "./style.css";
+import "./journal.css";
 const cache = new QueryClient({
   defaultOptions: { queries: { retry: false, staleTime: 0 } },
 });
-const usePlayer = create<{
-  playlist: Item[];
-  song: number;
-  setPlaylist: (v: Item[]) => void;
-  setSong: (v: number) => void;
-}>((set) => ({
-  playlist: [],
-  song: 0,
-  setPlaylist: (playlist) => set({ playlist }),
-  setSong: (song) => set({ song }),
-}));
 function App() {
   const [user, setUser] = useState<string | null>(),
     [error, err] = useState(""),
@@ -71,7 +55,6 @@ function App() {
     <Journal
       user={user}
       logout={() => {
-        usePlayer.setState({ playlist: [], song: 0 });
         cache.clear();
         location.hash = "";
         setUser(null);
@@ -84,7 +67,8 @@ function App() {
 function Journal({ user, logout }: { user: string; logout: () => void }) {
   const route = useLocation().pathname,
     navigate = useNavigate();
-  const { playlist, song, setSong, setPlaylist } = usePlayer();
+  const player = useJournalAudio();
+  const [collapsed, setCollapsed] = useState(false);
   const [years, setYears] = useState<number[]>([]),
     [boards, setBoards] = useState<any[]>([]),
     [board, setBoard] = useState<Board>(),
@@ -233,99 +217,46 @@ function Journal({ user, logout }: { user: string; logout: () => void }) {
       warn(e);
     }
   };
-  const play = (songs: Item[], index: number) => {
-    const track = songs[index];
-    if (!track?.content.url) return;
-    const playable = songs.filter((i) => i.content.url);
-    setPlaylist(playable);
-    setSong(playable.findIndex((i) => i.id === track.id));
-  };
+  const inPlayer = !section && !!board?.items.some(i => i.id === player.current?.id);
   return (
-    <div className="layout">
-      <aside className={"sidebar " + (menu ? "shown" : "")}>
-        <div className="brand">
-          <Leaf />
-          Entre días
+    <div className={"layout" + (collapsed ? " collapsed" : "")}>
+      <aside className={"sidebar " + (menu ? "shown" : "")} aria-label="Navegación del diario">
+        <div className="sidebar-top">
+          <button className="icon collapse-action" onClick={() => setCollapsed(true)} aria-label="Contraer barra lateral"><PanelLeftClose /></button>
         </div>
-        <nav>
-          <button onClick={() => go("/")}>
-            Inicio
-          </button>
-          {years.map((year) => (
-            <details key={year} open={year === y || undefined}>
-              <summary>
-                {year}
-              </summary>
-              <button onClick={() => go("/" + year)}>Vista anual</button>
+        <Brand />
+        <nav aria-label="Mi diario">
+          <button className={route === "/" ? "active" : ""} onClick={() => go("/")}><House />Inicio</button>
+          <details open className="life-tree"><summary><House />Mi vida<ChevronDown className="tree-arrow" /></summary>
+          {years.map(year => (
+            <details key={year} open={year === y || undefined} className="year-tree">
+              <summary><ChevronRight className="disclosure" /><CalendarDays />{year}</summary>
+              <button onClick={() => go("/" + year)}><CalendarDays />Vista anual</button>
               {months.map((name, i) => (
-                <button
-                  key={name}
+                <button key={name} aria-current={year === y && m === i + 1 ? "page" : undefined}
                   className={year === y && m === i + 1 ? "active" : ""}
-                  onClick={() => go("/" + year + "/" + (i + 1))}
-                >
-                  {name}
-                </button>
+                  onClick={() => go("/" + year + "/" + (i + 1))}><CalendarDays />{name}</button>
               ))}
             </details>
           ))}
-          <button
-            onClick={() => {
-              go("/nuevo");
-              setMenu(false);
-            }}
-          >
-            Añadir año
-          </button>
+          </details>
+          <button onClick={() => go("/nuevo")}><Plus />Añadir año</button>
         </nav>
         <div className="bottom">
-          <button onClick={() => go("/borradores")}>
-            Borradores
-          </button>
-          <button onClick={() => go("/papelera")}>
-            Papelera
-          </button>
-          <button
-            onClick={async () => {
-              try {
-                await api("/logout", "POST");
-                logout();
-              } catch (e) {
-                warn(e);
-              }
-            }}
-          >
-            Cerrar sesión
-          </button>
+          <button onClick={() => go("/borradores")}><FilePenLine />Borradores</button>
+          <button onClick={() => go("/papelera")}><Trash2 />Papelera</button>
+          <button onClick={async () => {
+            try { await api("/logout", "POST"); logout(); } catch (e) { warn(e); }
+          }}><LogOut />Cerrar sesión</button>
         </div>
       </aside>
       <main className="canvas">
         <header className="crumb">
-          <button
-            className="mobile plain"
-            aria-label="Abrir menú"
-            onClick={() => setMenu(!menu)}
-          >
-            <Menu />
-          </button>
-          <button className="plain" onClick={() => go("/")}>
-            Inicio
-          </button>
-          {y > 0 && (
-            <>
-              <ChevronRight />
-              <button className="plain" onClick={() => go("/" + y)}>
-                {y}
-              </button>
-            </>
-          )}
-          {m > 0 && (
-            <>
-              <ChevronRight />
-              <button className="plain" onClick={() => go(base)}>
-                {months[m - 1]}
-              </button>
-            </>
-          )}
+          <button className="mobile plain" aria-label={menu ? "Cerrar menú" : "Abrir menú"} aria-expanded={menu} onClick={() => setMenu(!menu)}>{menu ? <X /> : <Menu />}</button>
+          {collapsed && <button className="icon restore-sidebar" aria-label="Mostrar barra lateral" onClick={() => setCollapsed(false)}><PanelLeftOpen /></button>}
+          <button className="plain" onClick={() => go("/")}><House />Mi vida</button>
+          {y > 0 && <><ChevronRight /><button className="plain" onClick={() => go("/" + y)}>{y}</button></>}
+          {m > 0 && <><ChevronRight /><button className="plain" onClick={() => go(base)}>{months[m - 1]}</button></>}
         </header>
         {error && (
           <div className="alert" role="alert">
@@ -383,7 +314,8 @@ function Journal({ user, logout }: { user: string; logout: () => void }) {
               id={id}
               board={board}
               reload={reload}
-              play={play}
+              years={years}
+              player={player}
               notify={err}
             />
           ) : (
@@ -435,32 +367,18 @@ function Journal({ user, logout }: { user: string; logout: () => void }) {
           </>
         )}
       </main>
-      {playlist[song] && (
-        <div className="player">
-          <strong>{playlist[song].content.title || "Mi playlist"}</strong>
-          <audio
-            key={playlist[song].id}
-            autoPlay
-            controls
-            src={playlist[song].content.url}
-            onEnded={() => {
-              if (song + 1 < playlist.length) setSong(song + 1);
-            }}
-          />
-          <button
-            className="plain"
-            aria-label="Siguiente canción"
-            onClick={() => setSong((song + 1) % playlist.length)}
-          >
-            <SkipForward />
-          </button>
-          <button
-            className="plain"
-            aria-label="Cerrar reproductor"
-            onClick={() => setPlaylist([])}
-          >
-            <X />
-          </button>
+      {player.current && (
+        <div className={"player" + (inPlayer ? " embedded" : "")}>
+          <strong>{player.current.content.title || "Mi playlist"}</strong>
+          <audio ref={player.audio} key={player.current.id} autoPlay controls src={player.current.content.url}
+            onLoadStart={() => { player.setElapsed(0); player.setDuration(0); player.setPlaying(false); }}
+            onPlay={() => player.setPlaying(true)} onPause={() => player.setPlaying(false)}
+            onTimeUpdate={e => player.setElapsed(e.currentTarget.currentTime)}
+            onDurationChange={e => player.setDuration(Number.isFinite(e.currentTarget.duration) ? e.currentTarget.duration : 0)}
+            onError={() => { player.setPlaying(false); err("No se pudo reproducir esta canción."); }}
+            onEnded={() => { player.setPlaying(false); player.step(1, true); }} />
+          <button className="plain" aria-label="Siguiente canción" onClick={() => player.step(1)}><SkipForward /></button>
+          <button className="plain" aria-label="Cerrar reproductor" onClick={player.close}><X /></button>
         </div>
       )}
     </div>

@@ -1,12 +1,20 @@
 import { useState } from "react";
 import {
-  ChevronRight,
-  Trash2,
-  Play,
+  BookOpen, Camera, Check, ChevronLeft, ChevronRight, Heart, Image as ImageIcon,
+  Pencil, Play, Sparkles, Sprout, Target, Trash2,
 } from "lucide-react";
-import { api, names, months, type Kind, type Board, type Item } from "./data";
+import { api, months, names, notebook, sendDraft, serial, type Content, type Kind, type Board, type Item } from "./data";
 import { Compose } from "./Compose";
+import { coverFocusKey, readFocus } from "./coverFocus";
+import Magnet from "./Magnet";
+import { Playlist, type Playback } from "./Playlist";
 import { useNavigate } from "react-router-dom";
+
+const shortcuts = [
+  ["favorite", "Favoritos", Heart], ["memory", "Recuerdos", Camera],
+  ["entry", "Diario", BookOpen], ["learning", "Aprendizajes", Sprout],
+  ["goal", "Objetivos", Target], ["summary", "Resumen", Sparkles],
+] as const;
 const order: Kind[] = [
   "favorite",
   "memory",
@@ -34,7 +42,8 @@ export function Month({
   id,
   board,
   reload,
-  play,
+  player,
+  years,
   notify,
 }: {
   user: string;
@@ -44,7 +53,8 @@ export function Month({
   id?: string;
   board: Board;
   reload: () => void;
-  play: (t: Item[], i: number) => void;
+  player: Playback;
+  years: number[];
   notify: (s: string) => void;
 }) {
   const go = useNavigate();
@@ -52,6 +62,7 @@ export function Month({
     server = "/boards" + base,
     items = board.items;
   const [quick, setQuick] = useState(false);
+  const [saving, setSaving] = useState(false);
   const list = (k: Kind) => items.filter((i) => i.kind === k);
   const visit = (s: string) => go(base + "/" + s);
   const open = (i: Item) => visit(i.kind + "/" + i.id);
@@ -188,7 +199,7 @@ export function Month({
               {kind === "track" && i.content.url && (
                 <button
                   aria-label="Reproducir pista"
-                  onClick={() => play(list(kind), index)}
+                  onClick={() => player.play(list(kind), index)}
                 >
                   <Play />
                 </button>
@@ -205,112 +216,97 @@ export function Month({
         </div>
       </article>
     );
+  const photos = list("photo").filter(i => i.content.image);
+  const gallery = photos.length > 3 ? photos.slice(1,4) : photos;
+  const coverFocus = readFocus(coverFocusKey(user, server, board.content.image));
+  const playlistName = "Mi playlist de " + month.toLowerCase();
+  const favorite = list("favorite").find(i => i.content.category === "Playlist" && i.content.title === playlistName);
+  const passage = list("memory").find(i => i.content.text?.trim()) || list("learning").find(i => i.content.text?.trim());
+  const adjacent = (offset: number) => {
+    const target = m + offset;
+    if (target >= 1 && target <= 12) return "/" + y + "/" + target;
+    const yearIndex = [...years].sort((a,b) => a-b);
+    const next = yearIndex[yearIndex.indexOf(y) + offset];
+    return next ? "/" + next + "/" + (offset < 0 ? 12 : 1) : undefined;
+  };
+  async function saveItem(kind: Kind, content: Content, item?: Item) {
+    if (saving) return;
+    setSaving(true);
+    const path = server + "/items/" + (item?.id || crypto.randomUUID());
+    const token = crypto.randomUUID(), key = user + path + ":" + token;
+    try {
+      await notebook.drafts.put({key, user, path, token, kind, content, version: item?.version || 0});
+      await serial(() => sendDraft(key,user));
+      reload();
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "No se pudo guardar el cambio.");
+    } finally { setSaving(false); }
+  }
   return (
     <>
-      <div
-        className="cover"
-        style={{
-          backgroundImage:
-            'url("' + (board.content.image || "/art/agua.jpg") + '")',
-        }}
-      >
-        <button className="light" onClick={() => visit("edit")}>
-          Editar portada
-        </button>
+      <div className="cover month-cover">
+        <img src={board.content.image || "/art/agua.jpg"} alt="" style={{objectPosition: coverFocus.join("% ") + "%"}} />
+        <button className="light" onClick={() => visit("edit")}><ImageIcon />Cambiar portada</button>
       </div>
       <div className="titlebar">
         <img src="/art/lirio.jpg" alt="" />
-        <div>
+        <div className="month-title">
           <h1>{title}</h1>
-          {board.content.text && <p>{board.content.text}</p>}
+          <button className="dedication" onClick={() => visit("edit")}>{board.content.text || "Añadir una descripción"} <Heart /></button>
+        </div>
+        <div className="month-switch" aria-label="Navegación mensual">
+          <button className="icon" aria-label="Mes anterior" disabled={!adjacent(-1)} onClick={() => go(adjacent(-1)!)}><ChevronLeft /></button>
+          <span>{month}</span>
+          <button className="icon" aria-label="Mes siguiente" disabled={!adjacent(1)} onClick={() => go(adjacent(1)!)}><ChevronRight /></button>
         </div>
       </div>
       <div className="dashboard">
         <aside className="keepsakes">
-          <div className="polaroid">
-            <img
-              alt={
-                list("photo").length ? "Foto destacada" : "Atardecer en el mar"
-              }
-              src={
-                list("photo").find((i) => i.content.image)?.content.image ||
-                "/art/mar.jpg"
-              }
-            />
-          </div>
-          <section className="card">
-            <h2>Intenciones del mes</h2>
-            {prev("goal", "Añadir intención")}
+          <button className="polaroid-stack" aria-label="Abrir fotografías del mes" onClick={() => visit("photo")}>
+            <span className="polaroid"><img alt="" src={photos[0]?.content.image || "/art/mar.jpg"} /><img className="pencil-heart" alt="" src="/art/corazon.svg" /></span>
+          </button>
+          <section className="intentions">
+            <h2><Target />Intenciones del mes</h2>
+            {list("goal").slice(0,5).map(i => <label className="intention" key={i.id}>
+              <input type="checkbox" checked={!!i.content.done} disabled={saving}
+                onChange={() => saveItem("goal", {...i.content, done: !i.content.done}, i)} /><span aria-hidden="true"><Check /></span>{i.content.title || "Sin título"}
+            </label>)}
+            {!list("goal").length && <button className="text-link" onClick={() => newItem("goal")}>Añadir intención</button>}
+            {list("goal").length > 5 && <button className="text-link" onClick={() => visit("goal")}>Ver todas las intenciones</button>}
           </section>
         </aside>
         <div className="maincol">
-          <div className="duo">
-            <section className="card">
-              <h2>Mi playlist de {month.toLowerCase()}</h2>
-              {list("track").length ? (
-                <button className="plain" onClick={() => play(list("track"), 0)}>
-                  Escuchar
-                </button>
-              ) : (
-                <button className="plain" onClick={() => newItem("track")}>
-                  Añadir canción
-                </button>
-              )}
-            </section>
-            <button className="note" onClick={() => visit("edit")}>
-              {board.content.quote || "Añadir una frase al mes"}
+          <div className="duo music-row">
+            <Playlist month={month} tracks={list("track")} player={player} add={() => newItem("track")} list={() => visit("track")}
+              saved={!!favorite} favorite={() => favorite ? open(favorite) : saveItem("favorite", {
+                title: playlistName, category: "Playlist", date: String(y).padStart(4,"0") + "-" + String(m).padStart(2,"0") + "-01",
+              })} />
+            <button className="quote-paper" onClick={() => visit("edit")}>
+              <span>{board.content.quote ? "“" + board.content.quote + "”" : "Añadir una frase al mes"}</span>
+              <img src="/art/flores-secas.webp" alt="" />
             </button>
           </div>
-          <div className="tiles">
-            {order.map((k) => (
-              <button key={k} className="tile" onClick={() => visit(k)}>
-                {names[k]}
-              </button>
-            ))}
-            <button className="tile" onClick={() => visit("summary")}>
-              Resumen
-            </button>
-          </div>
-          <div className="duo">
-            <section className="card">
-              <h2>Escritos recientes</h2>
-              {prev("entry", "Escribir en mi diario")}
-            </section>
-            <section className="card">
-              <h2>Recuerdos destacados</h2>
-              {prev("memory", "Guardar un recuerdo")}
-            </section>
-          </div>
-          <section className="card">
-            <div className="row">
-              <h2>Fotografías del mes</h2>
-              <button
-                className="plain"
-                aria-label="Abrir fotografías"
-                onClick={() => visit("photo")}
-              >
-                <ChevronRight aria-hidden="true" />
-              </button>
+          <nav className="shortcuts" aria-label="Secciones del mes">
+            {shortcuts.map(([key,label,Icon]) => <Magnet key={key} padding={0} maxOffset={2} magnetStrength={30}>
+              <button className="tile" onClick={() => visit(key)}><Icon />{label}</button>
+            </Magnet>)}
+          </nav>
+          <section className="reflection">
+            <div className="reflection-copy">
+              <h2><Pencil />Así se sintió este mes</h2>
+              {passage ? <button className="excerpt" onClick={() => open(passage)}>{passage.content.text}</button> :
+                <button className="text-link" onClick={() => visit("summary")}>Ver resumen del mes</button>}
+              <img src="/art/hortensia.webp" alt="" />
             </div>
-            <div className="thumbs">
-              {list("photo")
-                .filter((i) => i.content.image)
-                .slice(0, 4)
-                .map((i) => (
-                  <button key={i.id} onClick={() => open(i)}>
-                    <img
-                      src={i.content.image}
-                      alt={i.content.title || "Fotografía"}
-                    />
-                  </button>
-                ))}
+            <div className="journal-photos">
+              {gallery.map(i => <button key={i.id} onClick={() => open(i)}><img src={i.content.image} alt={i.content.title || "Fotografía"} /></button>)}
+              {!photos.length && <button className="add-photo" onClick={() => newItem("photo")}><Camera />Elegir una fotografía</button>}
             </div>
-            {!list("photo").length && (
-              <button className="plain muted" onClick={() => newItem("photo")}>
-                Elegir una fotografía
-              </button>
-            )}
           </section>
+          <div className="duo recent">
+            <section><h2>Escritos recientes</h2>{prev("entry","Escribir en mi diario")}<button className="text-link" onClick={() => visit("entry")}>Escritos</button></section>
+            <section><h2>Recuerdos destacados</h2>{prev("memory","Guardar un recuerdo")}</section>
+          </div>
           <div className="row wrap">
             {list("page").map((i) => (
               <button className="light" key={i.id} onClick={() => open(i)}>

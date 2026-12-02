@@ -1,3 +1,4 @@
+import { coverFocusKey, readFocus } from "./coverFocus";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
   upload,
@@ -36,6 +37,16 @@ export function Compose({
       ? { date: localDate().startsWith(month) ? localDate() : month + "-01" }
       : {}),
   });
+  const focusKey = coverFocusKey(user, path, data.image);
+  const [focus, setFocus] = useState(() => readFocus(focusKey));
+  useEffect(() => setFocus(readFocus(focusKey)), [focusKey]);
+  function moveFocus(axis: number, value: number) {
+    const next: [number, number] = [...focus];
+    next[axis] = value;
+    setFocus(next);
+    try { localStorage.setItem(focusKey, JSON.stringify(next)); }
+    catch { setStatus("No se pudo guardar el encuadre en este dispositivo."); }
+  }
   const current = useRef(data),
     rev = useRef(version),
     timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -240,7 +251,14 @@ export function Compose({
               </div>
             </fieldset>
           )}
-          {data.image && (
+          {!kind && <fieldset className="focus-editor">
+            <legend>Encuadre de la portada en este dispositivo</legend>
+            <img src={data.image || "/art/agua.jpg"} alt="Vista previa del encuadre" style={{objectPosition: focus.join("% ") + "%"}} />
+            {["Horizontal", "Vertical"].map((label, i) => <label key={label}>{label}
+              <input type="range" min="0" max="100" value={focus[i]} onChange={e => moveFocus(i, Number(e.target.value))} />
+            </label>)}
+          </fieldset>}
+          {kind && data.image && (
             <img
               className="preview"
               alt="Fotografía seleccionada"
