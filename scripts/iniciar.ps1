@@ -18,6 +18,7 @@ $env:INVITE_CODE=$config.invite
 $env:PGPASSWORD=$config.db
 $env:DATABASE_URL="jdbc:postgresql://127.0.0.1:$PuertoBD/entre_dias"
 $env:PORT="$Puerto"
+$env:FRONTEND_STATIC_LOCATION='classpath:/static/'
 $cluster=Join-Path $Datos 'postgres'
 if(!(Test-Path "$cluster/PG_VERSION")){
  $pw=Join-Path $Datos 'init-password.tmp'
@@ -34,7 +35,12 @@ if(!$dbcheck){& "$pg/createdb.exe" -h 127.0.0.1 -p $PuertoBD -U diario entre_dia
 $jar=Join-Path $root 'backend/target/diario-1.0.0.jar'
 if($Recompilar -or !(Test-Path $jar)){
  Push-Location "$root/frontend"
- try{& npm.cmd ci --no-audit --no-fund;if($LASTEXITCODE){throw 'Falló npm ci.'};& npm.cmd run build;if($LASTEXITCODE){throw 'Falló el build web.'}}finally{Pop-Location}
+ try{
+  & npm.cmd ci --no-audit --no-fund
+  if($LASTEXITCODE){throw 'Falló npm ci.'}
+  & npm.cmd run build -- --outDir ../backend/src/main/resources/static --emptyOutDir
+  if($LASTEXITCODE){throw 'Falló el build web.'}
+ }finally{Pop-Location}
  $mvn=Get-Command mvn.cmd -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source -First 1
  if(!$mvn){$mvn=Get-ChildItem "$env:USERPROFILE/.m2/wrapper/dists" -Filter mvn.cmd -Recurse | Sort-Object FullName -Descending | Select-Object -ExpandProperty FullName -First 1}
  if(!$mvn){throw 'Instala Maven 3.9 o posterior.'}

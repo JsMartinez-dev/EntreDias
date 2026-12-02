@@ -6,7 +6,7 @@
 
 ## Abrir el diario
 
-En Windows, abre [Iniciar Entre dias.cmd](<Iniciar Entre dias.cmd>). La primera vez podrás crear tu cuenta privada. Consulta la [guía de operación](docs/operacion.md) para compilar, ejecutar con Docker, hacer copias y recuperar datos.
+Abre `backend` en IntelliJ IDEA y pulsa **Run** junto a `main` en `Diario.java`. Spring Boot sirve la API en el puerto 8087 y usa PostgreSQL en `localhost:5432/entre_dias`. En una terminal, ejecuta `npm run dev` desde `frontend` y abre [el diario en Vite](http://127.0.0.1:5173/).
 
 ## Propósito
 Diario digital personal inspirado en Notion. Cada mes reúne escritos, fotos, recuerdos, música, favoritos, aprendizajes, intenciones y una retrospectiva. La primera usuaria será Valentina; se prioriza privacidad, facilidad de uso y conservación de recuerdos por encima de métricas de productividad.

@@ -8,5 +8,4 @@ export default defineConfig({
     strictPort: true,
     proxy: { "/api": "http://127.0.0.1:8087" },
   },
-  build: { outDir: "../backend/src/main/resources/static", emptyOutDir: true },
 });

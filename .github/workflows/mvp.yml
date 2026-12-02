@@ -11,11 +11,12 @@ jobs:
         options: --health-cmd pg_isready --health-interval 5s --health-retries 10
     env:
       DATABASE_URL: jdbc:postgresql://127.0.0.1:5432/entre_dias
+      DATABASE_USER: diario
       DATABASE_PASSWORD: ci-test
       INVITE_CODE: invitacion-solo-ci
       TEST_INVITE: invitacion-solo-ci
       TEST_SECOND_INVITE: segunda-solo-ci
-      TEST_URL: http://127.0.0.1:8087
+      TEST_URL: http://127.0.0.1:5173
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,6 +29,10 @@ jobs:
       - run: |
           java -jar backend/target/diario-1.0.0.jar > /tmp/diario.log 2>&1 &
           curl --retry 40 --retry-all-errors --retry-delay 2 --fail http://127.0.0.1:8087/api/v1/health
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8087/)" = 404
           PGPASSWORD=ci-test psql -h 127.0.0.1 -U diario -d entre_dias -c "insert into invitation(hash) values (encode(sha256(convert_to('segunda-solo-ci','UTF8')),'hex'))"
-          cd frontend && npm test
+          cd frontend
+          npm run dev > /tmp/diario-web.log 2>&1 &
+          curl --retry 40 --retry-all-errors --retry-delay 2 --fail http://127.0.0.1:5173/api/v1/health
+          npm test
 

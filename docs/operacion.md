@@ -1,8 +1,14 @@
 # Ejecutar y conservar el diario
 
-## Abrir en Windows
+## Arrancar desde IntelliJ IDEA
 
-Abre **Iniciar Entre dias.cmd** desde el proyecto. La primera vez el navegador muestra el registro por invitación. Elige correo y contraseña de al menos diez caracteres y guarda la llave de recuperación. En los siguientes accesos el lanzador abre el inicio de sesión. El acceso normal está en http://127.0.0.1:8087.
+Abre el proyecto Maven de la carpeta `backend` y pulsa **Run** junto al método `main` de `Diario.java`. Spring Boot usa los valores de `application.properties` y Flyway aplica las migraciones a `entre_dias` en PostgreSQL en `localhost:5432`. Puedes comprobar el backend en [salud de la API](http://127.0.0.1:8087/api/v1/health).
+
+Desde `frontend`, ejecuta `npm run dev`. Vite abre la aplicación en [el puerto 5173](http://127.0.0.1:5173/) y reenvía las peticiones `/api` a Spring Boot en el puerto 8087. También puedes abrir el navegador con **Iniciar Entre dias.cmd** una vez arrancados ambos procesos. `npm run build` genera el frontend compilado en `frontend/dist`.
+
+## Entorno anterior administrado por scripts
+
+Las instrucciones siguientes para el lanzador PowerShell, sus invitaciones y sus copias corresponden al clúster independiente del puerto 55439. Para respaldar la base que usa IntelliJ, selecciona `entre_dias` en el servidor del puerto 5432 en pgAdmin y usa **Backup**.
 
 El lanzador usa PostgreSQL 17 y Java 21 o posterior. Para compilar desde un clon instala también Node 24 y Maven 3.9. Para recompilar desde PowerShell ejecuta `./scripts/iniciar.ps1 -Recompilar` con la API detenida. El frontend empaquetado y la API comparten origen. Para trabajar con Vite, arranca la API y ejecuta `npm run dev` desde frontend.
 
