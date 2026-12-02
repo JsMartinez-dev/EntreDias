@@ -1,0 +1,7 @@
+**/node_modules
+**/target
+**/test-results
+.git
+.runtime
+.env
+backend/src/main/resources/static

@@ -1,0 +1,494 @@
+import { useEffect, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { HashRouter, useLocation, useNavigate } from "react-router-dom";
+import { QueryClient } from "@tanstack/react-query";
+import { create } from "zustand";
+import {
+  Leaf,
+  CalendarDays,
+  BookOpen,
+  Home,
+  Trash2,
+  ChevronRight,
+  Plus,
+  LogOut,
+  Menu,
+  X,
+  SkipForward,
+} from "lucide-react";
+import { Auth } from "./Access";
+import { Drafts } from "./Drafts";
+import { Month } from "./Month";
+import {
+  api,
+  flush,
+  serial,
+  HttpError,
+  months,
+  names,
+  setOwner,
+  type Board,
+  type Item,
+  type Kind,
+} from "./data";
+import "./style.css";
+const cache = new QueryClient({
+  defaultOptions: { queries: { retry: false, staleTime: 0 } },
+});
+const usePlayer = create<{
+  playlist: Item[];
+  song: number;
+  setPlaylist: (v: Item[]) => void;
+  setSong: (v: number) => void;
+}>((set) => ({
+  playlist: [],
+  song: 0,
+  setPlaylist: (playlist) => set({ playlist }),
+  setSong: (song) => set({ song }),
+}));
+function App() {
+  const [user, setUser] = useState<string | null>(),
+    [error, err] = useState(""),
+    [attempt, retry] = useState(0);
+  useEffect(() => {
+    api("/me")
+      .then((me) => setUser(me.id))
+      .catch((e) => {
+        if (e instanceof HttpError && e.status === 401) setUser(null);
+        else err("No se pudo conectar con el diario.");
+      });
+  }, [attempt]);
+  if (user === undefined)
+    return (
+      <main className="sheet">
+        <h1>Entre días</h1>
+        {error ? (
+          <>
+            <p>{error}</p>
+            <button onClick={() => retry(attempt + 1)}>Reintentar</button>
+          </>
+        ) : (
+          <p>Abriendo el diario…</p>
+        )}
+      </main>
+    );
+  setOwner(user || "");
+  return user ? (
+    <Journal
+      user={user}
+      logout={() => {
+        usePlayer.setState({ playlist: [], song: 0 });
+        cache.clear();
+        location.hash = "";
+        setUser(null);
+      }}
+    />
+  ) : (
+    <Auth ready={setUser} />
+  );
+}
+function Journal({ user, logout }: { user: string; logout: () => void }) {
+  const route = useLocation().pathname,
+    navigate = useNavigate();
+  const { playlist, song, setSong, setPlaylist } = usePlayer();
+  const [years, setYears] = useState<number[]>([]),
+    [boards, setBoards] = useState<any[]>([]),
+    [board, setBoard] = useState<Board>(),
+    [trash, setTrash] = useState<any[]>([]);
+  const [menu, setMenu] = useState(false),
+
+    [error, err] = useState(""),
+    [refresh, refreshSet] = useState(0),
+    [ready, setReady] = useState(false);
+  const [, sy, sm, section, id] = route.split("/"),
+    y = Number(sy),
+    m = Number(sm);
+  const base = "/" + y + "/" + m,
+    reload = () => refreshSet((i) => i + 1),
+    go = (p: string) => {
+      navigate(p);
+      setMenu(false);
+    };
+  const warn = (e: unknown) => err(e instanceof Error ? e.message : String(e));
+  useEffect(() => {
+    setMenu(false);
+
+    window.scrollTo(0, 0);
+  }, [route]);
+  useEffect(() => {
+    cache
+      .fetchQuery({
+        queryKey: [user, "years"],
+        queryFn: () => api<number[]>("/years"),
+      })
+      .then(async (ys) => {
+        setYears(ys);
+        setReady(true);
+        if (!location.hash && ys.length) {
+          const last = localStorage.getItem("last-" + user);
+          const now = new Date(),
+            current = now.getFullYear();
+          const year = last ? Number(last.split("/")[1]) : current;
+          const month = last ? Number(last.split("/")[2]) : now.getMonth() + 1;
+          const available = ys.includes(year)
+            ? await api<any[]>("/years/" + year)
+            : [];
+          if (!location.hash)
+            go(
+              available.some((b) => b.month === month && !b.deleted_at)
+                ? "/" + year + "/" + month
+                : "/" + ys[0],
+            );
+        }
+      })
+      .catch(warn);
+  }, [user, refresh]);
+  useEffect(() => {
+    let live = true;
+    setBoard(undefined);
+    setBoards([]);
+    const load = async () => {
+      if (sy === "papelera") {
+        const data = await api("/trash");
+        if (live) setTrash(data);
+        return;
+      }
+      if (!y) return;
+      if (m) {
+        const data = await cache.fetchQuery({
+          queryKey: [user, "board", base],
+          queryFn: () => api<Board>("/boards" + base),
+        });
+        if (live) {
+          setBoard(data);
+          localStorage.setItem("last-" + user, base);
+        }
+      } else {
+        const data = await api("/years/" + y);
+        if (live) setBoards(data);
+      }
+    };
+    load().catch((e) => {
+      if (live && e instanceof HttpError && e.status === 404 && y) {
+        localStorage.removeItem("last-" + user);
+        go("/" + y);
+      } else if (live) warn(e);
+    });
+    return () => {
+      live = false;
+    };
+  }, [sy, sm, refresh]);
+  useEffect(() => {
+    const sync = () => {
+      if (section === "edit" || id) return;
+      serial(() => flush(user))
+        .then(reload)
+        .catch(warn);
+    };
+    sync();
+    window.addEventListener("online", sync);
+    return () => window.removeEventListener("online", sync);
+  }, [user, section, id]);
+  const create = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const val = Number(new FormData(e.currentTarget).get("year"));
+    try {
+      await api("/years/" + val, "POST");
+  
+      go("/" + val);
+      reload();
+    } catch (e) {
+      warn(e);
+    }
+  };
+  const yearForm = (
+    <form className="yearform w-full" onSubmit={create}>
+      <label>
+        Año
+        <input
+          autoFocus
+          type="number"
+          name="year"
+          required
+          min="1"
+          max="9999"
+          defaultValue={new Date().getFullYear()}
+        />
+      </label>
+      <div className="row">
+        <button>Crear año</button>
+        <button
+          type="button"
+          className="plain"
+          onClick={() => go("/")}
+        >
+          Cancelar
+        </button>
+      </div>
+    </form>
+  );
+  const restore = async (i: any) => {
+    try {
+      await api(
+        "/trash/" +
+          (i.id ? "items/" + i.id : "boards/" + i.year + "/" + i.month),
+        "POST",
+      );
+      reload();
+    } catch (e) {
+      warn(e);
+    }
+  };
+  const play = (songs: Item[], index: number) => {
+    const track = songs[index];
+    if (!track?.content.url) return;
+    const playable = songs.filter((i) => i.content.url);
+    setPlaylist(playable);
+    setSong(playable.findIndex((i) => i.id === track.id));
+  };
+  return (
+    <div className="layout">
+      <aside className={"sidebar " + (menu ? "shown" : "")}>
+        <div className="brand">
+          <Leaf />
+          <div>
+            Entre días <small>Mi diario de vida</small>
+          </div>
+        </div>
+        <nav>
+          <button onClick={() => go("/")}>
+            <Home />
+            Inicio
+          </button>
+          <div className="navtitle">
+            <BookOpen /> Mi vida
+          </div>
+          {years.map((year) => (
+            <details key={year} open={year === y || undefined}>
+              <summary>
+                <CalendarDays />
+                {year}
+              </summary>
+              <button onClick={() => go("/" + year)}>Vista anual</button>
+              {months.map((name, i) => (
+                <button
+                  key={name}
+                  className={year === y && m === i + 1 ? "active" : ""}
+                  onClick={() => go("/" + year + "/" + (i + 1))}
+                >
+                  {name}
+                </button>
+              ))}
+            </details>
+          ))}
+          <button
+            onClick={() => {
+              go("/nuevo");
+              setMenu(false);
+            }}
+          >
+            <Plus /> Añadir año
+          </button>
+        </nav>
+        <div className="bottom">
+          <button onClick={() => go("/borradores")}>
+            <BookOpen /> Borradores
+          </button>
+          <button onClick={() => go("/papelera")}>
+            <Trash2 /> Papelera
+          </button>
+          <button
+            onClick={async () => {
+              try {
+                await api("/logout", "POST");
+                logout();
+              } catch (e) {
+                warn(e);
+              }
+            }}
+          >
+            <LogOut /> Salir
+          </button>
+        </div>
+      </aside>
+      <main className="canvas">
+        <header className="crumb">
+          <button
+            className="mobile plain"
+            aria-label="Abrir menú"
+            onClick={() => setMenu(!menu)}
+          >
+            <Menu />
+          </button>
+          <button className="plain" onClick={() => go("/")}>
+            <Home /> Mi vida
+          </button>
+          {y > 0 && (
+            <>
+              <ChevronRight />
+              <button className="plain" onClick={() => go("/" + y)}>
+                {y}
+              </button>
+            </>
+          )}
+          {m > 0 && (
+            <>
+              <ChevronRight />
+              <button className="plain" onClick={() => go(base)}>
+                {months[m - 1]}
+              </button>
+            </>
+          )}
+        </header>
+        {error && (
+          <div className="alert" role="alert">
+            {error}
+            <button
+              className="plain"
+              aria-label="Cerrar aviso"
+              onClick={() => err("")}
+            >
+              <X />
+            </button>
+          </div>
+        )}
+        {sy === "borradores" ? (
+          <Drafts user={user} />
+        ) : sy === "nuevo" ? (
+          <article className="sheet">
+            <h1>Un nuevo año</h1>
+            {yearForm}
+          </article>
+        ) : sy === "papelera" ? (
+          <article className="sheet">
+            <h1>Papelera</h1>
+            <p>Puedes recuperar lo que eliminaste durante siete días.</p>
+            {trash.length === 0 && <p>La papelera está vacía.</p>}
+            {trash.map((i) => (
+              <div className="entry" key={i.id || i.year + "-" + i.month}>
+                <div>
+                  <small>
+                    {months[i.month - 1]} · {i.year}
+                  </small>
+                  <h2>
+                    {i.content.title ||
+                      names[i.kind as Kind] ||
+                      "Tablero mensual"}
+                  </h2>
+                  <small>
+                    Disponible hasta el{" "}
+                    {new Date(
+                      Date.parse(i.deleted_at) + 7 * 86400000,
+                    ).toLocaleString("es-CO")}
+                  </small>
+                </div>
+                <button onClick={() => restore(i)}>Restaurar</button>
+              </div>
+            ))}
+          </article>
+        ) : m && y ? (
+          board ? (
+            <Month
+              user={user}
+              y={y}
+              m={m}
+              section={section}
+              id={id}
+              board={board}
+              reload={reload}
+              play={play}
+              notify={err}
+            />
+          ) : (
+            <p className="sheet">Abriendo mes…</p>
+          )
+        ) : y ? (
+          <>
+            <div className="cover" />
+            <article className="year">
+              <h1>{y}</h1>
+              <div className="yeargrid">
+                {boards.map((b) => (
+                  <button
+                    key={b.month}
+                    disabled={!!b.deleted_at}
+                    onClick={() => go("/" + y + "/" + b.month)}
+                  >
+                    <CalendarDays />
+                    <strong>{months[b.month - 1]}</strong>
+                    <small>
+                      {b.deleted_at
+                        ? "En la papelera"
+                        : b.content.title || b.content.text || "Abrir mes"}
+                    </small>
+                  </button>
+                ))}
+              </div>
+            </article>
+          </>
+        ) : (
+          <>
+            <div className="cover" />
+            <article className="sheet">
+              <Leaf />
+              <h1>Mi vida entre días</h1>
+              {ready &&
+                (!years.length ? (
+                  <>
+                    <p>
+                      Elige un año para abrir sus doce meses y empezar tu
+                      diario.
+                    </p>
+                    <button onClick={() => go("/nuevo")}>
+                      Iniciar un recuerdo
+                    </button>
+                  </>
+                ) : (
+                  <div className="tiles">
+                    {years.map((y) => (
+                      <button key={y} onClick={() => go("/" + y)}>
+                        {y}
+                      </button>
+                    ))}
+                  </div>
+                ))}
+            </article>
+          </>
+        )}
+      </main>
+      {playlist[song] && (
+        <div className="player">
+          <strong>{playlist[song].content.title || "Mi playlist"}</strong>
+          <audio
+            key={playlist[song].id}
+            autoPlay
+            controls
+            src={playlist[song].content.url}
+            onEnded={() => {
+              if (song + 1 < playlist.length) setSong(song + 1);
+            }}
+          />
+          <button
+            className="plain"
+            aria-label="Siguiente canción"
+            onClick={() => setSong((song + 1) % playlist.length)}
+          >
+            <SkipForward />
+          </button>
+          <button
+            className="plain"
+            aria-label="Cerrar reproductor"
+            onClick={() => setPlaylist([])}
+          >
+            <X />
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+createRoot(document.getElementById("root")!).render(
+  <HashRouter>
+    <App />
+  </HashRouter>,
+);

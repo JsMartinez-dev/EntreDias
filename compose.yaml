@@ -1,0 +1,27 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: entre_dias
+      POSTGRES_USER: diario
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?Define DATABASE_PASSWORD}
+    volumes:
+      - diary:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U diario -d entre_dias"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  app:
+    build: .
+    ports: ["127.0.0.1:8087:8087"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/entre_dias
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD}
+      INVITE_CODE: ${INVITE_CODE:?Define INVITE_CODE}
+volumes:
+  diary:
+

@@ -1,0 +1,697 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Entre días",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "sesion": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "JSESSIONID"
+      }
+    },
+    "schemas": {
+      "Contenido": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "text": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "image": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "done": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Edicion": {
+        "type": "object",
+        "required": [
+          "version",
+          "content"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "kind": {
+            "enum": [
+              "entry",
+              "memory",
+              "photo",
+              "track",
+              "favorite",
+              "learning",
+              "goal",
+              "page"
+            ]
+          },
+          "content": {
+            "$ref": "#/components/schemas/Contenido"
+          }
+        }
+      },
+      "Credenciales": {
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "format": "password"
+          },
+          "code": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "sesion": []
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Comprobar la base",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación correcta"
+          },
+          "default": {
+            "description": "Error de validación, acceso o concurrencia"
+          }
+        },
+        "security": []
+      }
+    },
+    "/me": {
+      "get": {
+        "summary": "Consultar cuenta",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación correcta"
+          },
+          "default": {
+            "description": "Error de validación, acceso o concurrencia"
+          }
+        }
+      }
+    },
+    "/register": {
+      "post": {
+        "summary": "Crear cuenta por invitación",
+        "parameters": [
+          {
+            "name": "X-Entre-Dias",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "journal"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación correcta"
+          },
+          "default": {
+            "description": "Error de validación, acceso o concurrencia"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Credenciales"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/login": {
+      "post": {
+        "summary": "Iniciar sesión",
+        "parameters": [
+          {
+            "name": "X-Entre-Dias",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "journal"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación correcta"
+          },
+          "default": {
+            "description": "Error de validación, acceso o concurrencia"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Credenciales"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/recover": {
+      "post": {
+        "summary": "Recuperar acceso",
+        "parameters": [
+          {
+            "name": "X-Entre-Dias",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "journal"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación correcta"
+          },
+          "default": {
+            "description": "Error de validación, acceso o concurrencia"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Credenciales"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/logout": {
+      "post": {
+        "summary": "Cerrar sesión",
+        "parameters": [
+          {
+            "name": "X-Entre-Dias",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "journal"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación correcta"
+          },
+          "default": {
+            "description": "Error de validación, acceso o concurrencia"
+          }
+        }
+      }
+    },
+    "/years": {
+      "get": {
+        "summary": "Listar años",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación correcta"
+          },
+          "default": {
+            "description": "Error de validación, acceso o concurrencia"
+          }
+        }
+      }
+    },
+    "/years/{year}": {
+      "post": {
+        "summary": "Crear año",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "X-Entre-Dias",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "journal"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación correcta"
+          },
+          "default": {
+            "description": "Error de validación, acceso o concurrencia"
+          }
+        }
+      },
+      "get": {
+        "summary": "Listar meses",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación correcta"
+          },
+          "default": {
+            "description": "Error de validación, acceso o concurrencia"
+          }
+        }
+      }
+    },
+    "/boards/{year}/{month}": {
+      "get": {
+        "summary": "Abrir tablero",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "month",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación correcta"
+          },
+          "default": {
+            "description": "Error de validación, acceso o concurrencia"
+          }
+        }
+      },
+      "put": {
+        "summary": "Editar tablero",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "month",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "X-Entre-Dias",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "journal"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación correcta"
+          },
+          "default": {
+            "description": "Error de validación, acceso o concurrencia"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Edicion"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Enviar mes a papelera",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "month",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "X-Entre-Dias",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "journal"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación correcta"
+          },
+          "default": {
+            "description": "Error de validación, acceso o concurrencia"
+          }
+        }
+      }
+    },
+    "/boards/{year}/{month}/items/{id}": {
+      "put": {
+        "summary": "Guardar ficha",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "month",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Entre-Dias",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "journal"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación correcta"
+          },
+          "default": {
+            "description": "Error de validación, acceso o concurrencia"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Edicion"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/items/{id}": {
+      "delete": {
+        "summary": "Eliminar ficha",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Entre-Dias",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "journal"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación correcta"
+          },
+          "default": {
+            "description": "Error de validación, acceso o concurrencia"
+          }
+        }
+      }
+    },
+    "/trash": {
+      "get": {
+        "summary": "Listar papelera",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operación correcta"
+          },
+          "default": {
+            "description": "Error de validación, acceso o concurrencia"
+          }
+        }
+      }
+    },
+    "/trash/items/{id}": {
+      "post": {
+        "summary": "Restaurar ficha",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "X-Entre-Dias",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "journal"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación correcta"
+          },
+          "default": {
+            "description": "Error de validación, acceso o concurrencia"
+          }
+        }
+      }
+    },
+    "/trash/boards/{year}/{month}": {
+      "post": {
+        "summary": "Restaurar mes",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "month",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "X-Entre-Dias",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "journal"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación correcta"
+          },
+          "default": {
+            "description": "Error de validación, acceso o concurrencia"
+          }
+        }
+      }
+    },
+    "/media/{id}": {
+      "get": {
+        "summary": "Obtener medio privado",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación correcta"
+          },
+          "default": {
+            "description": "Error de validación, acceso o concurrencia"
+          }
+        }
+      }
+    },
+    "/media": {
+      "post": {
+        "summary": "Subir archivo",
+        "parameters": [
+          {
+            "name": "X-Entre-Dias",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "const": "journal"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación correcta"
+          },
+          "default": {
+            "description": "Error de validación, acceso o concurrencia"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

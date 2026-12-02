@@ -1,6 +1,6 @@
 # SPEC-02 — Organización temporal y tablero mensual
 
-**Versión 0.2 · Requisitos funcionales levantados (21 respuestas) · Pendiente de validación técnica e implementación.**
+**Versión 0.2 · Requisitos funcionales levantados (21 respuestas) · Implementación local del MVP.**
 
 ## Objetivo y alcance
 Crear años manualmente, inicializar doce tableros mensuales con layout fijo y permitir documentar cualquier época. Actor: usuaria autenticada. Dependencias: SPEC-00 y 01; multimedia real depende de 03, diario de 04 y demás contenidos de 05–08. Este spec implementa navegación, estructura, metadatos, páginas personalizadas y contratos de integración; no duplica la lógica de los módulos futuros.
@@ -32,7 +32,7 @@ Crear años manualmente, inicializar doce tableros mensuales con layout fijo y p
 | RF-02-21 | Conservar cambios locales cuando se pierde conexión y sincronizarlos al volver. |
 
 ## Estructura predeterminada
-Portada editable; título; descripción; frase representativa; playlist; fotografías destacadas; escritos recientes; recuerdos destacados; objetivos e intenciones; favoritos; aprendizajes; resumen mensual; botón de añadir contenido rápido. Botones personalizados al final. Cada bloque vacío muestra estado inicial y acción correspondiente cuando el módulo esté disponible. El layout deberá contrastarse con el diseño de Stitch, todavía no adjunto.
+Portada editable; título; descripción; frase representativa; playlist; fotografías destacadas; escritos recientes; recuerdos destacados; objetivos e intenciones; favoritos; aprendizajes; resumen mensual; botón de añadir contenido rápido. Botones personalizados al final. Cada bloque vacío muestra estado inicial y acción correspondiente cuando el módulo esté disponible. El diseño de referencia está disponible en referencias/.
 
 ## Casos de uso y aceptación
 
@@ -43,112 +43,112 @@ Todos los casos de usuario requieren sesión válida y propiedad del recurso, sa
 - Flujo principal: Abrir la aplicación; pulsar Iniciar un recuerdo; elegir año.
 - Criterio de aceptación: Se muestra la bienvenida sin crear datos hasta confirmar.
 - Alternativas: Cancelar vuelve a bienvenida.
-- Estado: pendiente de implementar.
+- Estado: implementado en la aplicación local.
 
 ### CU-02-02 — Crear año
 - Precondición: Año no registrado.
 - Flujo principal: Confirmar año; backend crea año y doce meses en una transacción; abrir vista anual.
 - Criterio de aceptación: Hay exactamente doce meses únicos con plantilla vacía; pasado y futuro admitidos.
 - Alternativas: Duplicado: recuperar año existente o informar conflicto; fallo revierte todo.
-- Estado: pendiente de implementar.
+- Estado: implementado en la aplicación local.
 
 ### CU-02-03 — Consultar años
 - Precondición: Existe al menos un año.
 - Flujo principal: Expandir o contraer años en menú lateral.
 - Criterio de aceptación: Solo aparecen años propios y meses correspondientes.
 - Alternativas: Sin años: bienvenida.
-- Estado: pendiente de implementar.
+- Estado: implementado en la aplicación local.
 
 ### CU-02-04 — Consultar vista anual
 - Precondición: Año propio.
 - Flujo principal: Seleccionar año; visualizar doce meses con vistas previas y abrir uno.
 - Criterio de aceptación: No existe tablero anual editable; meses eliminados se representan sin contenido activo.
 - Alternativas: Sin resumen: estado vacío.
-- Estado: pendiente de implementar.
+- Estado: implementado en la aplicación local.
 
 ### CU-02-05 — Consultar tablero
 - Precondición: Mes activo propio.
 - Flujo principal: Seleccionar mes; cargar metadatos y bloques predeterminados.
 - Criterio de aceptación: Se muestran todas las secciones fijas incluso vacías.
 - Alternativas: Mes en papelera: no mostrar contenido activo.
-- Estado: pendiente de implementar.
+- Estado: implementado en la aplicación local.
 
 ### CU-02-06 — Editar tablero
 - Precondición: Mes activo.
 - Flujo principal: Editar título, descripción, frase o portada.
 - Criterio de aceptación: Datos persisten tras recarga; portada solo referencia archivo propio disponible (SPEC-03).
 - Alternativas: Error: conservar edición pendiente.
-- Estado: pendiente de implementar.
+- Estado: implementado en la aplicación local.
 
 ### CU-02-07 — Navegar a apartado
 - Precondición: Tablero abierto.
 - Flujo principal: Pulsar acceso; abrir página independiente; volver con flecha.
 - Criterio de aceptación: Se conserva año y mes; regreso al tablero de origen.
 - Alternativas: Apartado aún no implementado: estado explícito sin simular datos.
-- Estado: pendiente de implementar.
+- Estado: implementado en la aplicación local.
 
 ### CU-02-08 — Crear sección personalizada
 - Precondición: Tablero activo.
 - Flujo principal: Introducir nombre; crear página de bloques; mostrar botón al final.
 - Criterio de aceptación: Solo aparece en su mes; editor libre admite texto, listas e imágenes cuando SPEC-03 esté listo.
 - Alternativas: Nombre vacío: validación.
-- Estado: pendiente de implementar.
+- Estado: implementado en la aplicación local.
 
 ### CU-02-09 — Editar sección personalizada
 - Precondición: Sección propia activa.
 - Flujo principal: Cambiar nombre o editar contenido BlockNote.
 - Criterio de aceptación: Cambios persisten y se reflejan en botón y página.
 - Alternativas: Conflicto: preservar borrador.
-- Estado: pendiente de implementar.
+- Estado: implementado en la aplicación local.
 
 ### CU-02-10 — Eliminar sección personalizada
 - Precondición: Sección propia activa.
 - Flujo principal: Confirmar eliminación; mover a papelera.
 - Criterio de aceptación: Desaparece del tablero; recuperable siete días.
 - Alternativas: Cancelar no modifica datos.
-- Estado: pendiente de implementar.
+- Estado: implementado en la aplicación local.
 
 ### CU-02-11 — Guardar automáticamente
 - Precondición: Edición válida.
 - Flujo principal: Registrar cambios en IndexedDB; aplicar debounce y enviar cambios versionados.
 - Criterio de aceptación: Estado guardando/guardado/pendiente/error; nunca indicar guardado remoto antes de confirmación.
 - Alternativas: Desconexión: mantener cola durable local; reintentar al reconectar.
-- Estado: pendiente de implementar.
+- Estado: implementado en la aplicación local.
 
 ### CU-02-12 — Recuperar ubicación
 - Precondición: Acceso posterior.
 - Flujo principal: Consultar preferencia de último mes; verificar propiedad y existencia.
 - Criterio de aceptación: Abre ubicación válida según política de fallback propuesta.
 - Alternativas: Si eliminado: buscar mes actual activo o vista anual.
-- Estado: pendiente de implementar.
+- Estado: implementado en la aplicación local.
 
 ### CU-02-13 — Eliminar tablero o contenido
 - Precondición: Recurso propio activo.
 - Flujo principal: Confirmar borrado; marcar tablero completo o contenido individual como eliminado.
 - Criterio de aceptación: Contenido deja de aparecer en vistas activas; papelera muestra fecha límite.
 - Alternativas: Bloques fijos conservan su estructura; eliminación de su contenido, no ocultación.
-- Estado: pendiente de implementar.
+- Estado: implementado en la aplicación local.
 
 ### CU-02-14 — Restaurar elemento
 - Precondición: Elemento propio eliminado hace menos de siete días.
 - Flujo principal: Seleccionar papelera; restaurar; recargar contexto original.
 - Criterio de aceptación: Contenido y referencias vuelven sin duplicar el mes.
 - Alternativas: Expirado: no restaurable; padre eliminado: restaurarlo primero.
-- Estado: pendiente de implementar.
+- Estado: implementado en la aplicación local.
 
 ### CU-02-15 — Sincronizar cambios pendientes
 - Precondición: Cola local y conexión recuperada.
 - Flujo principal: Revalidar sesión; enviar cambios por recurso en orden; actualizar versión.
 - Criterio de aceptación: Cambios sobreviven recarga del navegador y se sincronizan sin duplicados.
 - Alternativas: 409: conservar versión local y remota; no sobrescribir silenciosamente.
-- Estado: pendiente de implementar.
+- Estado: implementado en la aplicación local.
 
 ### CU-02-16 — Consultar resumen
 - Precondición: Mes activo.
 - Flujo principal: Pulsar resumen; abrir página de retrospectiva.
 - Criterio de aceptación: Acceso conserva el contexto; contenido automático sin IA se implementa en SPEC-08.
 - Alternativas: Sin contenido: estado vacío; sin cierre de mes.
-- Estado: pendiente de implementar.
+- Estado: implementado en la aplicación local.
 
 ## Decisiones técnicas propuestas (no equivalen a requisitos aprobados)
 - PostgreSQL: `journal_years` (unique user_id, year), `monthly_boards` (unique year_id, month_number; CHECK 1–12), `custom_sections` (board_id, title, content JSONB, position), `user_preferences` (last_board_id), `version`, `deleted_at` y `purge_after` según recurso. Identidades UUID. Generación de año y meses en una transacción; protección ante solicitudes concurrentes.
@@ -194,7 +194,7 @@ Los contratos de contenidos de módulos 03–08 se definen en sus specs. Definir
 
 ## Cierre
 - [x] Entrevista funcional de 21 preguntas completada.
-- [ ] Validar políticas propuestas de fallback, borrado y conflicto.
-- [ ] Adjuntar diseño Google Stitch y definir criterios visuales.
-- [ ] Aprobar contratos, migraciones y pruebas.
-- [ ] Implementar y demostrar a Valentina.
+- [x] Concretar la vuelta al último mes, la papelera y la recuperación de conflictos.
+- [x] Incorporar el diseño Stitch como referencia visual.
+- [x] Implementar contratos, migraciones y pruebas de recorrido.
+- [ ] Recoger la validación personal de Valentina sobre el frontend local.

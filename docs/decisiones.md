@@ -9,8 +9,12 @@
 | ADR-005 | Azure Consumption + Vercel + GHCR                  | Propuesto, no garantía de gratuidad                   |
 | ADR-006 | Papelera 7 días                                    | Requisito confirmado; purga y referencias por validar |
 | ADR-007 | Autosave y sincronización al reconectar            | Confirmado; IndexedDB/Dexie y concurrencia propuestos |
-| ADR-008 | Layout fijo según Stitch                           | Confirmado; falta diseño fuente                       |
+| ADR-008 | Layout fijo según Stitch                           | Implementado según referencia Stitch local                       |
 | ADR-009 | Resumen mensual sin IA                             | Confirmado; detalle SPEC-08                           |
 | ADR-010 | Borrado de tablero conservando identidad temporal  | Propuesta técnica por validar                         |
 
 Referencias: https://www.blocknotejs.org/ · https://dexie.org/ · https://tanstack.com/query/latest · https://zustand.docs.pmnd.rs/ · https://developers.cloudflare.com/r2/.
+
+## Decisiones de implementación delegadas
+
+El diario admite varias entradas al día. Las fotos se intercalan en BlockNote y se destacan en el mes por selección manual. La instancia local usa PostgreSQL también para los binarios, para que una copia incluya el diario completo. El adaptador remoto usa R2 con una URL temporal tras comprobar la propiedad. Los datos reales quedan fuera del repositorio.

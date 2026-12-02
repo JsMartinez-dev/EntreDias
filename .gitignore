@@ -1,0 +1,9 @@
+node_modules/
+dist/
+target/
+.runtime/
+.env
+test-results/
+playwright-report/
+backend/src/main/resources/static/
+

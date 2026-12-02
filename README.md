@@ -2,12 +2,16 @@
 
 > Un espacio privado para guardar lo que fui, disfrutar lo que soy y abrazar lo que seré.
 
-**Estado:** planificación del MVP 1 · entrega parcial v0.2 (SPEC-00 a SPEC-02). Nombre provisional. Este repositorio documental todavía no contiene código ejecutable.
+**Estado.** MVP local implementado, SPEC-00 a SPEC-08.
+
+## Abrir el diario
+
+En Windows, abre [Iniciar Entre dias.cmd](<Iniciar Entre dias.cmd>). La primera vez podrás crear tu cuenta privada. Consulta la [guía de operación](docs/operacion.md) para compilar, ejecutar con Docker, hacer copias y recuperar datos.
 
 ## Propósito
 Diario digital personal inspirado en Notion. Cada mes reúne escritos, fotos, recuerdos, música, favoritos, aprendizajes, intenciones y una retrospectiva. La primera usuaria será Valentina; se prioriza privacidad, facilidad de uso y conservación de recuerdos por encima de métricas de productividad.
 
-## Stack propuesto
+## Stack de referencia
 | Área | Tecnología |
 |---|---|
 | Frontend | React, TypeScript, Vite, React Router |
@@ -42,16 +46,17 @@ Tablero mensual con estructura fija y título/portada editables, navegación tem
 
 Fuera del MVP por defecto: tablero de arrastre libre, vídeos, cartas futuras, mapa emocional, vision board, resumen anual, IA, Spotify, notificaciones, PDF, colaboración, aplicación móvil nativa y modo offline integral. Cualquier incorporación se aprueba como cambio de alcance. Las copias y recuperación de datos sí son requisitos operativos iniciales.
 
-## Especificaciones y orden de trabajo
-- [Fundamentos técnicos — SPEC-00](specs/SPEC-00-fundamentos.md) · Dependencias: Ninguna.
-- [Autenticación y privacidad — SPEC-01](specs/SPEC-01-autenticacion.md) · Dependencias: 00.
-- [Organización temporal y tablero — SPEC-02](specs/SPEC-02-tablero.md) · Dependencias: 01.
-- Gestión multimedia — SPEC-03 (pendiente de entrevista; archivo no incluido) · Dependencias: 01, 02.
-- Diario y recuerdos — SPEC-04 (pendiente de entrevista; archivo no incluido) · Dependencias: 02, 03.
-- Música y playlists — SPEC-05 (pendiente de entrevista; archivo no incluido) · Dependencias: 02, 03.
-- Favoritos y aprendizajes — SPEC-06 (pendiente de entrevista; archivo no incluido) · Dependencias: 02, 03.
-- Objetivos e intenciones — SPEC-07 (pendiente de entrevista; archivo no incluido) · Dependencias: 02.
-- Resumen mensual — SPEC-08 (pendiente de entrevista; archivo no incluido) · Dependencias: 02, 04, 05, 06, 07.
+## Especificaciones del MVP
+
+- [SPEC-00 — Fundamentos técnicos](docs/specs/SPEC-00-fundamentos.md)
+- [SPEC-01 — Autenticación y privacidad](docs/specs/SPEC-01-autenticacion.md)
+- [SPEC-02 — Organización temporal y tablero mensual](docs/specs/SPEC-02-tablero.md)
+- [SPEC-03 — Gestión multimedia](docs/specs/SPEC-03-multimedia.md)
+- [SPEC-04 — Diario y recuerdos](docs/specs/SPEC-04-diario-recuerdos.md)
+- [SPEC-05 — Música y playlist](docs/specs/SPEC-05-musica.md)
+- [SPEC-06 — Favoritos y aprendizajes](docs/specs/SPEC-06-favoritos-aprendizajes.md)
+- [SPEC-07 — Objetivos e intenciones](docs/specs/SPEC-07-objetivos.md)
+- [SPEC-08 — Resumen mensual](docs/specs/SPEC-08-resumen.md)
 
 ## Flujo de desarrollo orientado a Specs
 1. Leer preguntas con la usuaria y registrar respuestas y decisiones en cada spec.
@@ -69,11 +74,11 @@ Recursos en plural; JSON camelCase; UUID; fechas ISO 8601; mes representado por 
 
 ## Estructura objetivo
 ```text
-frontend/             # futuro código React
-backend/              # futuro código Spring Boot por módulos
-infrastructure/       # futuro Docker y despliegue
-.github/workflows/    # futura CI/CD
-specs/                # especificaciones funcionales
+frontend/             # aplicación React
+backend/              # API Spring Boot
+compose.yaml          # contenedores locales
+.github/workflows/    # CI y publicación manual de imagen
+docs/specs/           # especificaciones funcionales
 docs/                # decisiones y seguimiento
 ```
 
@@ -87,12 +92,9 @@ Objetivo de coste bajo o cero para uso personal, no garantía. Vercel, Neon, R2 
 - Probar fallos de red, URL vencida, cuota y borrado referenciado.
 - Restaurar copia de prueba; documentar operación y consentimiento para demos.
 
-## Entrega parcial
-SPEC-02 recoge las 21 respuestas; SPEC-00 y SPEC-01 conservan su estado de borrador. Los módulos posteriores no están incluidos. El diseño de Google Stitch no fue adjuntado: se usará como referencia obligatoria cuando esté disponible. La retrospectiva anual queda por definir en SPEC-08; no se compromete en MVP 1.
+## Documentación de la entrega
 
-## Documentos adicionales
-- [Guía de entrevistas](docs/entrevista.md)
-- [Seguimiento del MVP](docs/seguimiento.md)
-- [Registro de decisiones](docs/decisiones.md)
-
-No se incluyen credenciales, datos personales reales ni código implementado.
+- [Seguimiento](docs/seguimiento.md)
+- [Contrato de la API](docs/contrato.md)
+- [Decisiones](docs/decisiones.md)
+- [Operación local y despliegue](docs/operacion.md)
