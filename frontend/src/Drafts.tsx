@@ -53,15 +53,11 @@ export function Drafts({ user }: { user: string }) {
   return (
     <article className="sheet">
       <h1>Borradores locales</h1>
-      <p>
-        {rows.length
-          ? "Cambios que quedan por sincronizar en este dispositivo."
-          : "Todos tus cambios están sincronizados."}
-      </p>
+      {!rows.length && <p>No hay borradores locales.</p>}
       {rows.map((d) => (
         <section className="card" key={d.key}>
           <h2>{d.content.title || "Sin título"}</h2>
-          <p>{d.content.text}</p>
+          {d.content.text && <p>{d.content.text}</p>}
           <details>
             <summary>Ver contenido completo</summary>
             <pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>

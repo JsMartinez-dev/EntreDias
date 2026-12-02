@@ -1,33 +1,12 @@
 import { useState } from "react";
 import {
-  BookOpen,
-  Camera,
-  Heart,
-  Music2,
-  Images,
-  Leaf,
-  Target,
-  FileText,
-  ArrowUpRight,
-  Plus,
-  PenLine,
-  Sparkles,
+  ChevronRight,
   Trash2,
   Play,
 } from "lucide-react";
 import { api, names, months, type Kind, type Board, type Item } from "./data";
 import { Compose } from "./Compose";
 import { useNavigate } from "react-router-dom";
-export const icons = {
-  entry: BookOpen,
-  photo: Images,
-  memory: Camera,
-  track: Music2,
-  favorite: Heart,
-  learning: Leaf,
-  goal: Target,
-  page: FileText,
-};
 const order: Kind[] = [
   "favorite",
   "memory",
@@ -117,15 +96,6 @@ export function Month({
         }}
       />
     );
-  const tile = (k: Kind) => {
-    const Icon = icons[k];
-    return (
-      <button key={k} className="tile" onClick={() => visit(k)}>
-        <Icon />
-        {names[k]}
-      </button>
-    );
-  };
   const prev = (k: Kind, empty: string) =>
     list(k).length ? (
       <ul>
@@ -142,17 +112,17 @@ export function Month({
       </ul>
     ) : (
       <button className="plain muted" onClick={() => newItem(k)}>
-        {empty} +
+        {empty}
       </button>
     );
   if (section === "summary")
     return (
       <article className="sheet">
         <button className="plain" onClick={() => go(base)}>
-          ← Volver al mes
+          Volver al mes
         </button>
         <h1>Así se sintió {month.toLowerCase()}</h1>
-        <p>{board.content.quote}</p>
+        {board.content.quote && <p>{board.content.quote}</p>}
         <div className="stats">
           {Object.entries(names).map(([k, label]) => (
             <div key={k}>
@@ -165,10 +135,14 @@ export function Month({
           {list("goal").filter((i) => i.content.done).length} de{" "}
           {list("goal").length} intenciones cumplidas.
         </p>
-        {(["memory", "learning", "favorite"] as Kind[]).map((k) => (
+        {([
+          ["memory", "Guardar un recuerdo"],
+          ["learning", "Añadir aprendizaje"],
+          ["favorite", "Añadir favorito"],
+        ] as const).map(([k, action]) => (
           <section key={k}>
             <h2>{names[k]}</h2>
-            {prev(k, "Añadir")}
+            {prev(k, action)}
           </section>
         ))}
       </article>
@@ -177,19 +151,16 @@ export function Month({
     return (
       <article className="sheet">
         <button className="plain" onClick={() => go(base)}>
-          ← Volver al mes
+          Volver al mes
         </button>
         <div className="row">
           <h1>{names[kind]}</h1>
           <button onClick={() => newItem(kind)}>
-            <Plus /> Añadir
+            Añadir
           </button>
         </div>
-        <p>
-          {month} · {y}
-        </p>
         {list(kind).length === 0 && (
-          <p className="empty">Todavía no hay contenido en esta sección.</p>
+          <p className="empty">Esta sección está vacía.</p>
         )}
         <div className="entries">
           {list(kind).map((i, index) => (
@@ -201,16 +172,18 @@ export function Month({
                 />
               )}
               <div>
-                <small>
-                  {i.content.date} {i.content.category}
-                </small>
+                {(i.content.date || i.content.category) && (
+                  <small>
+                    {i.content.date} {i.content.category}
+                  </small>
+                )}
                 <h2>
                   <button className="plain" onClick={() => open(i)}>
                     {i.content.done ? "✓ " : ""}
                     {i.content.title || "Sin título"}
                   </button>
                 </h2>
-                <p>{i.content.text}</p>
+                {i.content.text && <p>{i.content.text}</p>}
               </div>
               {kind === "track" && i.content.url && (
                 <button
@@ -242,14 +215,14 @@ export function Month({
         }}
       >
         <button className="light" onClick={() => visit("edit")}>
-          <PenLine /> Editar portada
+          Editar portada
         </button>
       </div>
       <div className="titlebar">
         <img src="/art/lirio.jpg" alt="" />
         <div>
           <h1>{title}</h1>
-          <p>{board.content.text || "Mi diario de vida"}</p>
+          {board.content.text && <p>{board.content.text}</p>}
         </div>
       </div>
       <div className="dashboard">
@@ -264,72 +237,59 @@ export function Month({
                 "/art/mar.jpg"
               }
             />
-            <span>♡</span>
           </div>
           <section className="card">
-            <h2>
-              <Target /> Intenciones del mes
-            </h2>
+            <h2>Intenciones del mes</h2>
             {prev("goal", "Añadir intención")}
           </section>
         </aside>
         <div className="maincol">
           <div className="duo">
-            <section className="card playlist">
-              <Music2 />
-              <div>
-                <h2>Mi playlist de {month.toLowerCase()}</h2>
-                {list("track").length ? (
-                  <button
-                    className="plain"
-                    onClick={() => play(list("track"), 0)}
-                  >
-                    <Play /> Escuchar
-                  </button>
-                ) : (
-                  <button className="plain" onClick={() => newItem("track")}>
-                    Añadir canción +
-                  </button>
-                )}
-              </div>
+            <section className="card">
+              <h2>Mi playlist de {month.toLowerCase()}</h2>
+              {list("track").length ? (
+                <button className="plain" onClick={() => play(list("track"), 0)}>
+                  Escuchar
+                </button>
+              ) : (
+                <button className="plain" onClick={() => newItem("track")}>
+                  Añadir canción
+                </button>
+              )}
             </section>
             <button className="note" onClick={() => visit("edit")}>
               {board.content.quote || "Añadir una frase al mes"}
-              <img src="/art/flor.jpg" alt="" />
             </button>
           </div>
           <div className="tiles">
-            {order.map(tile)}
+            {order.map((k) => (
+              <button key={k} className="tile" onClick={() => visit(k)}>
+                {names[k]}
+              </button>
+            ))}
             <button className="tile" onClick={() => visit("summary")}>
-              <Sparkles />
               Resumen
             </button>
           </div>
           <div className="duo">
             <section className="card">
-              <h2>
-                <PenLine /> Escritos recientes
-              </h2>
+              <h2>Escritos recientes</h2>
               {prev("entry", "Escribir en mi diario")}
             </section>
             <section className="card">
-              <h2>
-                <Camera /> Recuerdos destacados
-              </h2>
+              <h2>Recuerdos destacados</h2>
               {prev("memory", "Guardar un recuerdo")}
             </section>
           </div>
           <section className="card">
             <div className="row">
-              <h2>
-                <Images /> Fotografías del mes
-              </h2>
+              <h2>Fotografías del mes</h2>
               <button
                 className="plain"
                 aria-label="Abrir fotografías"
                 onClick={() => visit("photo")}
               >
-                <ArrowUpRight />
+                <ChevronRight aria-hidden="true" />
               </button>
             </div>
             <div className="thumbs">
@@ -347,24 +307,23 @@ export function Month({
             </div>
             {!list("photo").length && (
               <button className="plain muted" onClick={() => newItem("photo")}>
-                Elegir una fotografía +
+                Elegir una fotografía
               </button>
             )}
           </section>
           <div className="row wrap">
             {list("page").map((i) => (
               <button className="light" key={i.id} onClick={() => open(i)}>
-                <FileText />
                 {i.content.title || "Página personal"}
               </button>
             ))}
             <button className="light" onClick={() => newItem("page")}>
-              + Página personal
+              Crear página personal
             </button>
           </div>
           <div className="row wrap">
             <button onClick={() => setQuick(!quick)}>
-              <Plus /> Añadir contenido
+              Añadir contenido
             </button>
             <button className="plain" onClick={() => destroy()}>
               Enviar mes a papelera

@@ -5,13 +5,7 @@ import { QueryClient } from "@tanstack/react-query";
 import { create } from "zustand";
 import {
   Leaf,
-  CalendarDays,
-  BookOpen,
-  Home,
-  Trash2,
   ChevronRight,
-  Plus,
-  LogOut,
   Menu,
   X,
   SkipForward,
@@ -251,22 +245,15 @@ function Journal({ user, logout }: { user: string; logout: () => void }) {
       <aside className={"sidebar " + (menu ? "shown" : "")}>
         <div className="brand">
           <Leaf />
-          <div>
-            Entre días <small>Mi diario de vida</small>
-          </div>
+          Entre días
         </div>
         <nav>
           <button onClick={() => go("/")}>
-            <Home />
             Inicio
           </button>
-          <div className="navtitle">
-            <BookOpen /> Mi vida
-          </div>
           {years.map((year) => (
             <details key={year} open={year === y || undefined}>
               <summary>
-                <CalendarDays />
                 {year}
               </summary>
               <button onClick={() => go("/" + year)}>Vista anual</button>
@@ -287,15 +274,15 @@ function Journal({ user, logout }: { user: string; logout: () => void }) {
               setMenu(false);
             }}
           >
-            <Plus /> Añadir año
+            Añadir año
           </button>
         </nav>
         <div className="bottom">
           <button onClick={() => go("/borradores")}>
-            <BookOpen /> Borradores
+            Borradores
           </button>
           <button onClick={() => go("/papelera")}>
-            <Trash2 /> Papelera
+            Papelera
           </button>
           <button
             onClick={async () => {
@@ -307,7 +294,7 @@ function Journal({ user, logout }: { user: string; logout: () => void }) {
               }
             }}
           >
-            <LogOut /> Salir
+            Cerrar sesión
           </button>
         </div>
       </aside>
@@ -321,7 +308,7 @@ function Journal({ user, logout }: { user: string; logout: () => void }) {
             <Menu />
           </button>
           <button className="plain" onClick={() => go("/")}>
-            <Home /> Mi vida
+            Inicio
           </button>
           {y > 0 && (
             <>
@@ -356,7 +343,7 @@ function Journal({ user, logout }: { user: string; logout: () => void }) {
           <Drafts user={user} />
         ) : sy === "nuevo" ? (
           <article className="sheet">
-            <h1>Un nuevo año</h1>
+            <h1>Nuevo año</h1>
             {yearForm}
           </article>
         ) : sy === "papelera" ? (
@@ -368,7 +355,7 @@ function Journal({ user, logout }: { user: string; logout: () => void }) {
               <div className="entry" key={i.id || i.year + "-" + i.month}>
                 <div>
                   <small>
-                    {months[i.month - 1]} · {i.year}
+                    {months[i.month - 1]} de {i.year}
                   </small>
                   <h2>
                     {i.content.title ||
@@ -414,13 +401,14 @@ function Journal({ user, logout }: { user: string; logout: () => void }) {
                     disabled={!!b.deleted_at}
                     onClick={() => go("/" + y + "/" + b.month)}
                   >
-                    <CalendarDays />
                     <strong>{months[b.month - 1]}</strong>
-                    <small>
-                      {b.deleted_at
-                        ? "En la papelera"
-                        : b.content.title || b.content.text || "Abrir mes"}
-                    </small>
+                    {b.deleted_at || b.content.title || b.content.text ? (
+                      <small>
+                        {b.deleted_at
+                          ? "En la papelera"
+                          : b.content.title || b.content.text}
+                      </small>
+                    ) : null}
                   </button>
                 ))}
               </div>
@@ -430,19 +418,10 @@ function Journal({ user, logout }: { user: string; logout: () => void }) {
           <>
             <div className="cover" />
             <article className="sheet">
-              <Leaf />
-              <h1>Mi vida entre días</h1>
+              <h1>Diario</h1>
               {ready &&
                 (!years.length ? (
-                  <>
-                    <p>
-                      Elige un año para abrir sus doce meses y empezar tu
-                      diario.
-                    </p>
-                    <button onClick={() => go("/nuevo")}>
-                      Iniciar un recuerdo
-                    </button>
-                  </>
+                  <button onClick={() => go("/nuevo")}>Crear primer año</button>
                 ) : (
                   <div className="tiles">
                     {years.map((y) => (

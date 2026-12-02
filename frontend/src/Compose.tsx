@@ -127,7 +127,7 @@ export function Compose({
     <article className="sheet">
       <header className="row">
         <button className="plain" onClick={close}>
-          ← Volver
+          Volver
         </button>
         <small role="status">{status}</small>
       </header>
@@ -138,7 +138,6 @@ export function Compose({
             <input
               maxLength={500}
               value={data.title || ""}
-              placeholder={kind ? "Sin título" : "Nombre del mes"}
               onChange={(e) => edit({ title: e.target.value })}
             />
           </label>

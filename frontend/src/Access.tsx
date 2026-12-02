@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Leaf, ArrowRight, LockKeyhole } from "lucide-react";
+import { Leaf } from "lucide-react";
 import { api, HttpError } from "./data";
 export function Auth({ ready }: { ready: (id: string) => void }) {
   const [mode, modeSet] = useState("login"),
@@ -34,17 +34,12 @@ export function Auth({ ready }: { ready: (id: string) => void }) {
         <div className="album-photo">
           <img src="/art/mar.jpg" alt="Atardecer junto al mar" />
         </div>
-        <div className="album-title">Mi diario de vida</div>
       </section>
       <section className="access">
-        <LockKeyhole size={24} />
         {result ? (
           <>
             <h1>Tu llave de recuperación</h1>
-            <p>
-              Guárdala en un lugar privado. Con ella podrás cambiar tu
-              contraseña.
-            </p>
+            <p>Guárdala en privado para recuperar tu cuenta.</p>
             <code>{result.recovery}</code>
             <button
               onClick={() => {
@@ -55,16 +50,16 @@ export function Auth({ ready }: { ready: (id: string) => void }) {
                 }
               }}
             >
-              Ya la guardé <ArrowRight />
+              Ya la guardé
             </button>
           </>
         ) : (
           <>
             <h1>
               {mode === "login"
-                ? "Volver a mi diario"
+                ? "Iniciar sesión"
                 : mode === "register"
-                  ? "Abrir mi diario"
+                  ? "Crear cuenta"
                   : "Recuperar acceso"}
             </h1>
             <form onSubmit={submit}>
@@ -113,8 +108,7 @@ export function Auth({ ready }: { ready: (id: string) => void }) {
                   ? "Entrar"
                   : mode === "register"
                     ? "Crear mi cuenta"
-                    : "Cambiar contraseña"}{" "}
-                <ArrowRight />
+                    : "Cambiar contraseña"}
               </button>
             </form>
             <div className="links">
