@@ -2,7 +2,7 @@
 
 | ID      | Decisión                                           | Estado                                                |
 | ------- | -------------------------------------------------- | ----------------------------------------------------- |
-| ADR-001 | Monolito modular, Java 21 / Spring Boot            | Stack aceptado; detalles pendientes                   |
+| ADR-001 | Monolito modular, Java 25 LTS / Spring Boot         | Stack aceptado; detalles pendientes                   |
 | ADR-002 | PostgreSQL Neon + R2 privado                       | Stack aceptado; cuotas por verificar                  |
 | ADR-003 | BlockNote + JSONB                                  | Selección tecnológica solicitada                      |
 | ADR-004 | React TS + Vite, Tailwind, TanStack Query, Zustand | Stack propuesto                                       |

@@ -19,7 +19,7 @@ Diario digital personal inspirado en Notion. Cada mes reúne escritos, fotos, re
 | Estado | TanStack Query, Zustand para audio; IndexedDB (Dexie) para cola local de cambios |
 | Editor | BlockNote (editor de bloques elegido); validar licencia y APIs de extensiones |
 | Audio | HTML5 Audio, Range Requests |
-| Backend | Java 21, Spring Boot (versión mantenida compatible), Spring Security, Spring Data JPA |
+| Backend | Java 25 LTS, Spring Boot (versión mantenida compatible), Spring Security, Spring Data JPA |
 | Persistencia | PostgreSQL (Neon), Flyway, JSONB para bloques del editor |
 | Objetos | Cloudflare R2 privado, AWS SDK Java v2, URLs prefirmadas |
 | Calidad | JUnit 5, Mockito, Testcontainers, Vitest, Playwright |

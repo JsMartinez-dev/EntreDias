@@ -10,7 +10,7 @@ Desde `frontend`, ejecuta `npm run dev`. Vite abre la aplicación en [el puerto 
 
 Las instrucciones siguientes para el lanzador PowerShell, y sus copias corresponden al clúster independiente del puerto 55439. Para respaldar la base que usa IntelliJ, selecciona `entre_dias` en el servidor del puerto 5432 en pgAdmin y usa **Backup**.
 
-El lanzador usa PostgreSQL 17 y Java 21 o posterior. Para compilar desde un clon instala también Node 24 y Maven 3.9. Para recompilar desde PowerShell ejecuta `./scripts/iniciar.ps1 -Recompilar` con la API detenida. El frontend empaquetado y la API comparten origen. Para trabajar con Vite, arranca la API y ejecuta `npm run dev` desde frontend.
+El lanzador usa PostgreSQL 17 y Java 25 LTS o posterior. Para compilar desde un clon instala también Node 24 y Maven 3.9. Para recompilar desde PowerShell ejecuta `./scripts/iniciar.ps1 -Recompilar` con la API detenida. El frontend empaquetado y la API comparten origen. Para trabajar con Vite, arranca la API y ejecuta `npm run dev` desde frontend.
 
 La aplicación guarda la base, la configuración de acceso y los registros en `%LOCALAPPDATA%\EntreDias`. El repositorio se puede sincronizar o volver a clonar por separado. Conserva la carpeta de datos al actualizar. Los registros técnicos se llaman api.log, api-error.log y postgres.log. El acceso web y PostgreSQL escuchan en la interfaz de loopback.
 

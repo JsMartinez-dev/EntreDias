@@ -49,7 +49,19 @@ if($Recompilar -or !(Test-Path $jar)){
 $url="http://127.0.0.1:$Puerto"
 function Ready {try{return (Invoke-RestMethod "$url/api/v1/health" -TimeoutSec 2).ready}catch{return $false}}
 if(!(Ready)){
- $java=if($env:JAVA_HOME -and (Test-Path "$env:JAVA_HOME/bin/java.exe")){"$env:JAVA_HOME/bin/java.exe"}elseif(Test-Path "$env:ProgramFiles/Java/jdk-24/bin/java.exe"){"$env:ProgramFiles/Java/jdk-24/bin/java.exe"}else{(Get-Command java.exe).Source}
+ $javaCandidates=@()
+ if($env:JAVA_HOME){$javaCandidates+=Join-Path $env:JAVA_HOME 'bin/java.exe'}
+ $javaCandidates+="$env:ProgramFiles/Java/jdk-25/bin/java.exe"
+ $javaCandidates+=Join-Path $env:USERPROFILE '.jdk/jdk-25/bin/java.exe'
+ $pathJava=Get-Command java.exe -ErrorAction SilentlyContinue
+ if($pathJava){$javaCandidates+=$pathJava.Source}
+ $java=$null
+ foreach($candidate in ($javaCandidates | Select-Object -Unique)){
+  if(!(Test-Path $candidate)){continue}
+  $versionLine=& $candidate -version 2>&1 | Select-String -Pattern 'version "(\d+)' | Select-Object -First 1
+  if($versionLine -and [int]$versionLine.Matches.Groups[1].Value -ge 25){$java=$candidate;break}
+ }
+ if(!$java){throw 'Instala Java 25 LTS o posterior, configura JAVA_HOME y vuelve a iniciar el diario.'}
  $runJar=Join-Path $Datos 'diario.jar'
  Copy-Item -LiteralPath $jar -Destination $runJar -Force
  $proc=Start-Process $java -ArgumentList @('-Xms48m','-Xmx256m','-jar',("`""+$runJar+"`"")) -WindowStyle Hidden -PassThru -RedirectStandardError "$Datos/api-error.log" -RedirectStandardOutput "$Datos/api.log"
