@@ -5,6 +5,7 @@ import co.entredias.domain.Failure;
 import co.entredias.domain.media.MediaRepository.Key;
 import jakarta.annotation.PreDestroy;
 import java.net.URI;
+import java.nio.file.Path;
 import java.time.Duration;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -52,11 +53,11 @@ class R2Storage implements ObjectStorage {
     return storage != null;
   }
 
-  public void put(Key key, String mime, byte[] bytes) {
+  public void put(Key key, String mime, Path file) {
     try {
       storage.putObject(
           b -> b.bucket(bucket).key(key.objectKey()).contentType(mime),
-          RequestBody.fromBytes(bytes));
+          RequestBody.fromFile(file));
     } catch (SdkException ex) {
       throw new Failure(Failure.Reason.STORAGE_UNAVAILABLE);
     }

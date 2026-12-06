@@ -1,5 +1,6 @@
 package co.entredias.domain.media;
 
+import java.nio.file.Path;
 import java.util.*;
 
 public interface MediaRepository {
@@ -13,7 +14,7 @@ public interface MediaRepository {
 
   long lockQuota(UUID owner);
 
-  void reserve(Key key, String mime, int size, byte[] localBytes);
+  void reserve(Key key, String mime, int size, int originalSize, Path localFile);
 
   boolean lockUpload(Key key);
 

@@ -1,8 +1,14 @@
 package co.entredias.infrastructure.media;
 
 import co.entredias.application.journal.MediaReferences;
+import co.entredias.domain.Failure;
 import co.entredias.domain.journal.ContentRules.Reference;
 import co.entredias.domain.media.MediaRepository;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.sql.Types;
 import java.util.*;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
@@ -33,15 +39,23 @@ record SqlMedia(JdbcTemplate db) implements MediaRepository, MediaReferences {
         "select coalesce(sum(size),0) from media where owner=?", Long.class, owner);
   }
 
-  public void reserve(Key k, String mime, int size, byte[] bytes) {
-    db.update(
-        "insert into media(owner,id,mime,size,bytes,state) values (?,?,?,?,?,?)",
-        k.owner(),
-        k.id(),
-        mime,
-        size,
-        bytes,
-        bytes == null ? "uploading" : "ready");
+  public void reserve(Key k, String mime, int size, int originalSize, Path localFile) {
+    try (InputStream stream = localFile == null ? null : Files.newInputStream(localFile)) {
+      db.update("""
+          insert into media(owner,id,mime,size,original_size,bytes,state) values (?,?,?,?,?,?,?)
+          """, statement -> {
+        statement.setObject(1, k.owner());
+        statement.setObject(2, k.id());
+        statement.setString(3, mime);
+        statement.setInt(4, size);
+        statement.setInt(5, originalSize);
+        if (stream == null) statement.setNull(6, Types.BINARY);
+        else statement.setBinaryStream(6, stream, size);
+        statement.setString(7, stream == null ? "uploading" : "ready");
+      });
+    } catch (IOException ex) {
+      throw new Failure(Failure.Reason.STORAGE_UNAVAILABLE);
+    }
   }
 
   public boolean lockUpload(Key k) {

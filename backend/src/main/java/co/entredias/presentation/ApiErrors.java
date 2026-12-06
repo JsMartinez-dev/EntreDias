@@ -30,7 +30,8 @@ class ApiErrors extends ResponseEntityExceptionHandler {
           case TOO_LARGE -> 413;
           case UNSUPPORTED_MEDIA -> 415;
           case RATE_LIMITED -> 429;
-          case STORAGE_UNAVAILABLE -> 503;
+          case AUDIO_PROCESSING_BUSY, AUDIO_PROCESSING_UNAVAILABLE, STORAGE_UNAVAILABLE -> 503;
+          case AUDIO_PROCESSING_TIMEOUT, AUDIO_PROCESSING_FAILED -> 422;
         };
     var problem = ProblemDetail.forStatus(status);
     problem.setProperty("code", failure.reason().name());

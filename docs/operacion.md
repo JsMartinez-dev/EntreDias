@@ -53,6 +53,21 @@ Para activar R2, define `R2_BUCKET` y `R2_ENDPOINT` en el servicio de backend. E
 
 ## Verificación
 
+### Compresión de audio
+
+La imagen Docker instala FFmpeg con `libopus`. En Windows instala FFmpeg y FFprobe con `winget install --id Gyan.FFmpeg --exact` y abre una terminal nueva. También puedes indicar sus rutas completas mediante `AUDIO_FFMPEG` y `AUDIO_FFPROBE`.
+
+| Variable | Predeterminado | Uso |
+|---|---:|---|
+| `AUDIO_BITRATE_KBPS` | 96 | Tasa objetivo en VBR para Opus a 48 kHz |
+| `AUDIO_TIMEOUT_SECONDS` | 60 | Tiempo total de inspección y conversión por archivo |
+| `AUDIO_MAX_CONCURRENT` | 2 | Trabajos de audio simultáneos por instancia |
+| `AUDIO_MAX_DURATION_SECONDS` | 1200 | Duración máxima por pista |
+
+El límite de subida es 25 MiB por archivo. El navegador solicita AAC en MP4 si detecta compatibilidad con AAC y carece de soporte para Opus en Ogg. El servidor conserva un original compatible cuando ocupa menos espacio. Se registra el tamaño original, el almacenado y su diferencia porcentual. La cuota se calcula sobre el archivo definitivo. Los audios anteriores se siguen sirviendo con su formato original.
+
+Activa `AUDIO_FFMPEG_TESTS=true` y ejecuta `mvn -f backend/pom.xml -Dtest=FfmpegAudioCompressionTest test` para probar FFmpeg y FFprobe reales. Las pruebas de PostgreSQL verifican el objeto definitivo y los metadatos. La prueba de navegador `reproductor.spec.ts` verifica decodificación y búsqueda en un audio convertido.
+
 Para las pruebas Java de concurrencia, migración y limpieza define JOURNAL_DB_TESTS=true y las variables DATABASE_URL, DATABASE_USER y DATABASE_PASSWORD de una instancia de prueba. Ejecuta `mvn -f backend/pom.xml clean package`. La suite genera esquemas temporales propios. La prueba de privacidad en Playwright prepara sus dos cuentas de forma independiente.
 
 La CI compila React y Java, arranca PostgreSQL de prueba y ejecuta Playwright. Para repetir en local usa un puerto y datos exclusivos de pruebas. `TEST_URL` apunta a esa instancia. Desde frontend ejecuta `npm test`. En Windows puedes fijar `PLAYWRIGHT_CHANNEL=msedge`. Las pruebas crean datos ficticios.

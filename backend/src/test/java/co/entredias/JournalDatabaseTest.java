@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import co.entredias.application.Transactions;
 import co.entredias.application.identity.IdentityCases;
 import co.entredias.application.journal.JournalCases;
+import co.entredias.application.media.AudioCompressionPort;
 import co.entredias.application.media.MediaCases;
 import co.entredias.application.media.MediaService;
 import co.entredias.application.media.ObjectStorage;
@@ -13,11 +14,14 @@ import co.entredias.domain.Failure;
 import co.entredias.domain.media.MediaRepository;
 import co.entredias.domain.media.MediaRepository.Key;
 import java.net.URI;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.DriverManager;
 import java.util.*;
 import java.util.concurrent.*;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
@@ -33,6 +37,7 @@ class JournalDatabaseTest {
   private MediaCases.Operations media;
   private JdbcTemplate db;
   private BoardKey board;
+  @TempDir Path temp;
 
   private void schemaStatement(String sql) throws Exception {
     try (var connection =
@@ -160,7 +165,44 @@ class JournalDatabaseTest {
   }
 
   @Test
-  void interruptedRemoteUploadIsInvisibleAndDeletionIsRetryable() {
+  void storesOnlyTheChosenAudioFileAndPersistsOriginalAndFinalSizes() throws Exception {
+    var source = temp.resolve("original.wav");
+    byte[] wav = new byte[100];
+    System.arraycopy("RIFF0000WAVE".getBytes(java.nio.charset.StandardCharsets.US_ASCII), 0, wav, 0, 12);
+    Files.write(source, wav);
+    var stored = new ArrayList<String>();
+    var finishedFile = new java.util.concurrent.atomic.AtomicReference<Path>();
+    ObjectStorage store = new ObjectStorage() {
+      public boolean enabled() { return true; }
+      public void put(Key key, String mime, Path file) {
+        assertEquals("audio/ogg", mime);
+        assertEquals(finishedFile.get(), file);
+        try { stored.add(Files.readString(file)); }
+        catch (java.io.IOException e) { throw new AssertionError(e); }
+      }
+      public URI location(Key key) { return URI.create("https://example.test/" + key.id()); }
+      public void delete(Key key) { throw new AssertionError("Unexpected deletion"); }
+    };
+    var service = new MediaService(app.getBean(MediaRepository.class), store, app.getBean(Transactions.class),
+        (input, output, format) -> {
+          assertEquals(source, input);
+          assertEquals(AudioCompressionPort.Format.OPUS, format);
+          finishedFile.set(output);
+          try { Files.writeString(output, "OggS-processed"); }
+          catch (java.io.IOException e) { throw new AssertionError(e); }
+          return new AudioCompressionPort.Result(output, "audio/ogg");
+        });
+    var result = service.upload(board.owner(), source, AudioCompressionPort.Format.OPUS);
+    assertEquals(List.of("OggS-processed"), stored);
+    assertFalse(Files.exists(finishedFile.get()));
+    assertEquals(Map.of("mime", "audio/ogg", "size", 14, "original_size", 100, "state", "ready"),
+        db.queryForMap("select mime,size,original_size,state from media where owner=? and id=?",
+            board.owner(), result.id()));
+    assertEquals("audio/ogg", service.read(board.owner(), result.id()).mime());
+  }
+
+  @Test
+  void interruptedRemoteUploadIsInvisibleAndDeletionIsRetryable() throws Exception {
     class InterruptedStore implements ObjectStorage {
       Key object;
       boolean failDeletion = true;
@@ -169,7 +211,7 @@ class JournalDatabaseTest {
         return true;
       }
 
-      public void put(Key key, String mime, byte[] bytes) {
+      public void put(Key key, String mime, Path file) {
         object = key;
         throw new Failure(Failure.Reason.STORAGE_UNAVAILABLE);
       }
@@ -187,9 +229,12 @@ class JournalDatabaseTest {
     var store = new InterruptedStore();
     var remote =
         new MediaService(
-            app.getBean(MediaRepository.class), store, app.getBean(Transactions.class));
-    byte[] wav = "RIFF0000WAVE".getBytes(java.nio.charset.StandardCharsets.US_ASCII);
-    assertThrows(Failure.class, () -> remote.upload(board.owner(), wav));
+            app.getBean(MediaRepository.class), store, app.getBean(Transactions.class),
+            (input, output, format) -> new AudioCompressionPort.Result(output, "audio/ogg"));
+    var image = Files.write(temp.resolve("image"), new byte[] {
+        (byte) 137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 0
+    });
+    assertThrows(Failure.class, () -> remote.upload(board.owner(), image, AudioCompressionPort.Format.OPUS));
     var key = store.object;
     assertEquals(
         Failure.Reason.NOT_FOUND,
@@ -222,8 +267,9 @@ class JournalDatabaseTest {
             .decode(
                 "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a8z8AAAAASUVORK5CYII=");
     UUID owner = board.owner();
-    UUID referenced = media.upload(owner, image).id();
-    UUID orphan = media.upload(owner, image).id();
+    var file = Files.write(temp.resolve("picture"), image);
+    UUID referenced = media.upload(owner, file, AudioCompressionPort.Format.OPUS).id();
+    UUID orphan = media.upload(owner, file, AudioCompressionPort.Format.OPUS).id();
     var content =
         Map.<String, Object>of(
             "image", "/api/v1/media/" + referenced.toString().toUpperCase(Locale.ROOT));

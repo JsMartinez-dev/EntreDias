@@ -10,6 +10,7 @@ COPY backend/ ./
 COPY --from=web /work/frontend/dist/ src/main/resources/static/
 RUN mvn -B -ntp package
 FROM eclipse-temurin:25-jre
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=api /work/backend/target/diario-1.0.0.jar /app/diario.jar
 ENV BIND_ADDRESS=0.0.0.0

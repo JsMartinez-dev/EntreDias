@@ -135,8 +135,9 @@ export function Compose({
   async function attach(file?: File) {
     if (!file) return;
     setBusy(true);
+    setStatus(kind === "track" ? "Optimizando y subiendo audio…" : "Subiendo imagen…");
     try {
-      const url = await upload(file);
+      const url = await upload(file, kind === "track");
       edit(
         kind === "track"
           ? { url, title: current.current.title || file.name }
@@ -254,7 +255,7 @@ export function Compose({
                 disabled={busy}
                 accept={
                   kind === "track"
-                    ? "audio/mpeg,audio/ogg,audio/wav"
+                    ? ".mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,audio/mpeg,audio/wav,audio/mp4,audio/aac,audio/flac,audio/ogg"
                     : "image/jpeg,image/png,image/webp"
                 }
                 onChange={(e) => attach(e.target.files?.[0])}

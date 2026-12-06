@@ -51,8 +51,14 @@ export const months = Array.from({ length: 12 }, (_, i) =>
   ),
 ).map((s) => s[0].toUpperCase() + s.slice(1));
 export class HttpError extends Error {
-  constructor(public status: number) {
+  constructor(public status: number, code?: string) {
     super(
+      ({
+        AUDIO_PROCESSING_BUSY: "Hay otras canciones procesándose. Inténtalo en unos segundos.",
+        AUDIO_PROCESSING_TIMEOUT: "La optimización del audio tardó demasiado. Intenta con un archivo más corto.",
+        AUDIO_PROCESSING_UNAVAILABLE: "La optimización del audio no está disponible en este momento.",
+        AUDIO_PROCESSING_FAILED: "No se pudo procesar este audio. Comprueba que el archivo se reproduce correctamente.",
+      } as Record<string,string>)[code ?? ""] ||
       (
         {
           401: "Inicia sesión para continuar.",
@@ -97,7 +103,8 @@ export async function api<T = any>(
   if (owner && owner !== expectedOwner) throw new HttpError(401);
   if (!res.ok) {
     if (res.status === 401 && owner) window.dispatchEvent(new Event("journal-session-ended"));
-    throw new HttpError(res.status);
+    const problem = await res.json().catch(() => null);
+    throw new HttpError(res.status, problem?.code);
   }
   const text = await res.text();
   if (owner !== expectedOwner) throw new HttpError(401);
@@ -106,9 +113,14 @@ export async function api<T = any>(
   }
   return (text ? JSON.parse(text) : undefined) as T;
 }
-export async function upload(file: File) {
+export async function upload(file: File, audio = false) {
   const form = new FormData();
   form.append("file", file);
+  if (audio) {
+    const player = document.createElement("audio");
+    if (!player.canPlayType('audio/ogg; codecs="opus"') &&
+        player.canPlayType('audio/mp4; codecs="mp4a.40.2"')) form.append("audioFormat", "aac");
+  }
   return (await api("/media", "POST", form)).url as string;
 }
 export const localDate = () =>

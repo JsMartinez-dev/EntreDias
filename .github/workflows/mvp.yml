@@ -12,6 +12,7 @@ jobs:
     env:
       DATABASE_URL: jdbc:postgresql://127.0.0.1:5432/entre_dias
       JOURNAL_DB_TESTS: 'true'
+      AUDIO_FFMPEG_TESTS: 'true'
       DATABASE_USER: diario
       DATABASE_PASSWORD: ci-test
       TEST_URL: http://127.0.0.1:5173
@@ -21,6 +22,9 @@ jobs:
         with: {node-version: 24}
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: 25, cache: maven}
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
       - run: npm ci && npm run build && npx playwright install --with-deps chromium
         working-directory: frontend
       - run: mvn -B -ntp -f backend/pom.xml package

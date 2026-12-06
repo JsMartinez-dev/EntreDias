@@ -321,7 +321,9 @@
         "required": [
           "id",
           "url",
-          "type"
+          "type",
+          "originalSize",
+          "size"
         ],
         "properties": {
           "id": {
@@ -333,6 +335,14 @@
           },
           "type": {
             "type": "string"
+          },
+          "originalSize": {
+            "type": "integer",
+            "description": "Tamaño recibido en bytes"
+          },
+          "size": {
+            "type": "integer",
+            "description": "Tamaño en bytes del archivo definitivo"
           }
         }
       },
@@ -1277,7 +1287,8 @@
     },
     "/media": {
       "post": {
-        "summary": "Subir archivo",
+        "summary": "Subir archivo y optimizar audio",
+        "description": "Acepta audio MP3, WAV, M4A, AAC, FLAC y Ogg. Conserva archivos compatibles si ya están optimizados o si convertirlos aumenta su tamaño.",
         "parameters": [
           {
             "name": "X-Entre-Dias",
@@ -1338,6 +1349,12 @@
                   "file": {
                     "type": "string",
                     "format": "binary"
+                  },
+                  "audioFormat": {
+                    "type": "string",
+                    "enum": ["opus", "aac"],
+                    "default": "opus",
+                    "description": "Formato preferido por el reproductor. Opus usa Ogg y AAC usa MP4."
                   }
                 }
               }

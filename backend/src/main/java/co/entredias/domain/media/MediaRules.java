@@ -9,11 +9,12 @@ public final class MediaRules {
   private MediaRules() {}
 
   public static final long QUOTA = 512L * 1024 * 1024;
+  public static final int MAX_UPLOAD = 25 * 1024 * 1024;
 
-  public static String inspect(byte[] data) {
-    if (data.length > 25 * 1024 * 1024) throw new Failure(TOO_LARGE);
-    String mime = type(data);
-    if (mime.startsWith("image/") && data.length > 10 * 1024 * 1024) throw new Failure(TOO_LARGE);
+  public static String inspect(byte[] header, long size) {
+    if (size > MAX_UPLOAD) throw new Failure(TOO_LARGE);
+    String mime = type(header);
+    if (mime.startsWith("image/") && size > 10 * 1024 * 1024) throw new Failure(TOO_LARGE);
     return mime;
   }
 
@@ -31,8 +32,10 @@ public final class MediaRules {
     if (tag.startsWith("RIFF") && tag.endsWith("WEBP")) return "image/webp";
     if (tag.startsWith("RIFF") && tag.endsWith("WAVE")) return "audio/wav";
     if (tag.startsWith("OggS")) return "audio/ogg";
+    if (tag.startsWith("fLaC")) return "audio/flac";
+    if (tag.substring(4, 8).equals("ftyp")) return "audio/mp4";
     if (tag.startsWith("ID3") || ((bytes[0] & 255) == 255 && (bytes[1] & 224) == 224))
-      return "audio/mpeg";
+      return "audio/unknown"; // MP3 and ADTS AAC can share sync prefixes.
     throw new Failure(UNSUPPORTED_MEDIA);
   }
 }

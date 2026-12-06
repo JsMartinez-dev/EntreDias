@@ -30,7 +30,8 @@ class UseCaseConfiguration {
   }
 
   @Bean
-  MediaCases.Operations media(MediaRepository media, ObjectStorage storage, Transactions tx) {
-    return new MediaService(media, storage, tx);
+  MediaCases.Operations media(MediaRepository media, ObjectStorage storage, Transactions tx,
+      AudioCompressionPort audio) {
+    return new MediaService(media, storage, tx, audio);
   }
 }

@@ -19,7 +19,14 @@ test("dos dispositivos abren el mismo mes y el audio continúa al navegar", asyn
     headers, multipart: { file: { name:"silencio.wav", mimeType:"audio/wav", buffer:wav } }
   });
   expect(uploaded.ok()).toBeTruthy();
-  const content = {title:"Pista de prueba",url:(await uploaded.json()).url};
+  const {url, type, originalSize, size} = await uploaded.json();
+  expect(type).toBe("audio/ogg");
+  expect(originalSize).toBe(wav.length);
+  expect(size).toBeLessThan(originalSize);
+  const prefix = await page.request.get(url, {headers:{Range:"bytes=0-3"}});
+  expect(prefix.status()).toBe(206);
+  expect((await prefix.body()).toString("ascii")).toBe("OggS");
+  const content = {title:"Pista de prueba",url};
   expect((await page.request.put("/api/v1/boards/2033/1/items/"+randomUUID(),{
     headers, data:{version:0,kind:"track",content}
   })).ok()).toBeTruthy();
