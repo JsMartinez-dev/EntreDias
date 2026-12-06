@@ -1,0 +1,14 @@
+.vala-splash {
+  position: fixed; inset: 0; display: grid; place-content: center; justify-items: center;
+  background: #f3ebdf; color: #484434; transition: opacity 320ms ease;
+}
+.vala-splash.leaving { opacity: 0; }
+.splash-art, .brand img {
+  mask-image: radial-gradient(ellipse 49% 49% at center, black 67%, transparent 100%);
+}
+.splash-art { display: block; width: min(78vw, 56svh, 25rem); height: auto; }
+.splash-status { padding: 0 1.2rem; text-align: center; }
+@media (prefers-reduced-motion: reduce) {
+  .vala-splash { transition: none; }
+  .vala-splash.leaving { opacity: 1; }
+}

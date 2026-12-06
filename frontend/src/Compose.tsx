@@ -1,4 +1,6 @@
 import { coverFocusKey, readFocus } from "./coverFocus";
+import { logo } from "./Brand";
+import { BackButton } from "./BackButton";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
   upload,
@@ -6,6 +8,7 @@ import {
   notebook,
   localDate,
   HttpError,
+  monthFields, type MonthField,
   type Content,
   type Draft,
   type Kind,
@@ -19,7 +22,7 @@ export function Compose({
   initial,
   month,
   back,
-  pictures,
+  pictures, field, resetVersion, starterBlocks,
 }: {
   user: string;
   path: string;
@@ -29,14 +32,19 @@ export function Compose({
   month: string;
   back: () => void;
   pictures: string[];
+  field?: MonthField;
+  resetVersion?: number;
+  starterBlocks?: Content["blocks"];
 }) {
   const [key] = useState(() => user + path + ":" + crypto.randomUUID());
   const [data, setData] = useState<Content>({
     ...initial,
+    ...(starterBlocks && !initial.blocks ? { blocks: starterBlocks } : {}),
     ...(kind && !initial.date
       ? { date: localDate().startsWith(month) ? localDate() : month + "-01" }
       : {}),
   });
+  const original = useRef(field ? initial[field] : undefined);
   const focusKey = coverFocusKey(user, path, data.image);
   const [focus, setFocus] = useState(() => readFocus(focusKey));
   useEffect(() => setFocus(readFocus(focusKey)), [focusKey]);
@@ -53,20 +61,26 @@ export function Compose({
   const [status, setStatus] = useState(""),
     [loaded, setLoaded] = useState(false),
     [busy, setBusy] = useState(false);
-  const localWrites = useRef<Promise<unknown>>(Promise.resolve());
+  const localWrites = useRef(Promise.resolve(true));
   const save = async () => {
-    await localWrites.current;
+    const write = localWrites.current;
+    if (!(await write)) return false;
     try {
+      const submitted = current.current;
       const v = await sendDraft(key, user);
-      if (v !== undefined) rev.current = v;
-      setStatus("Guardado");
+      if (v !== undefined) {
+        rev.current = v;
+        if (field) original.current = submitted[field];
+        if (write === localWrites.current) setStatus("Guardado");
+      }
     } catch (e) {
-      setStatus(
+      if (write === localWrites.current) setStatus(
         e instanceof HttpError
           ? e.message + " Tu borrador sigue en este dispositivo."
           : "Borrador guardado en este dispositivo",
       );
     }
+    return true;
   };
   useEffect(() => {
     let live = true;
@@ -92,6 +106,7 @@ export function Compose({
     const value = { ...current.current, ...delta };
     current.current = value;
     setData(value);
+    if (kind === "memory" && (!value.image || !value.date)) return;
     setStatus("Guardando…");
     localWrites.current = localWrites.current
       .then(() =>
@@ -101,7 +116,7 @@ export function Compose({
             key,
             path,
             user,
-            kind,
+            kind, field, resetVersion, original: previous ? previous.original : original.current,
             version: previous?.version ?? rev.current,
             content: value,
             token: crypto.randomUUID(),
@@ -109,7 +124,11 @@ export function Compose({
           await notebook.drafts.put(d);
         }),
       )
-      .catch(() => setStatus("No hay espacio para guardar el borrador"));
+      .then(() => true)
+      .catch(() => {
+        setStatus("No se pudo guardar este cambio en el dispositivo. Conserva el editor abierto.");
+        return false;
+      });
     clearTimeout(timer.current);
     timer.current = setTimeout(save, 650);
   }
@@ -121,7 +140,7 @@ export function Compose({
       edit(
         kind === "track"
           ? { url, title: current.current.title || file.name }
-          : { image: url },
+          : { [field || "image"]: url },
       );
     } catch (e) {
       setStatus((e as Error).message);
@@ -131,27 +150,30 @@ export function Compose({
   }
   async function close() {
     clearTimeout(timer.current);
-    await save();
-    back();
+    if (await save()) back();
   }
+  const photoField = field === "reflectionImage" || field === "polaroidImage" ? field : undefined;
+  const preview = photoField ? data[photoField] : kind ? data.image : undefined;
   return (
-    <article className="sheet">
+    <article className={field === "blocks" ? "sheet diary-sheet" : "sheet"}>
       <header className="row">
-        <button className="plain" onClick={close}>
-          Volver
-        </button>
+        <BackButton label="Volver" disabled={busy} onClick={close} />
         <small role="status">{status}</small>
       </header>
       {loaded && (
         <>
-          <label>
+          {field === "blocks" ? <div className="diary-heading">
+            <img src={logo} alt="Vala" width="1254" height="1254" />
+            <h1>Mi diario</h1>
+          </div> : field && <h1>{monthFields[field]}</h1>}
+          {kind !== "memory" && (!field || field === "title") && <label>
             Título
             <input
               maxLength={500}
               value={data.title || ""}
               onChange={(e) => edit({ title: e.target.value })}
             />
-          </label>
+          </label>}
           {kind && (
             <label>
               Fecha
@@ -172,7 +194,7 @@ export function Compose({
               />
             </label>
           )}
-          {kind === "entry" || kind === "page" ? (
+          {field === "blocks" || kind === "entry" || kind === "page" ? (
             <Suspense fallback={<p>Abriendo editor…</p>}>
               <Editor
                 blocks={data.blocks}
@@ -180,7 +202,7 @@ export function Compose({
                 onError={setStatus}
               />
             </Suspense>
-          ) : (
+          ) : kind !== "memory" && (!field || field === "text") && (
             <label>
               {kind ? "Notas" : "Descripción"}
               <textarea
@@ -190,7 +212,7 @@ export function Compose({
               />
             </label>
           )}
-          {!kind && (
+          {!kind && (!field || field === "quote") && (
             <label>
               Frase del mes
               <input
@@ -219,14 +241,14 @@ export function Compose({
               Intención cumplida
             </label>
           )}
-          {(!kind ||
-            ["track", "photo", "memory", "favorite"].includes(kind)) && (
+          {((!kind && (!field || ["image","reflectionImage","polaroidImage"].includes(field))) ||
+            (kind && ["track", "photo", "memory", "favorite"].includes(kind))) && (
             <label>
               {kind === "track"
                 ? "Archivo de audio"
                 : kind
                   ? "Fotografía"
-                  : "Portada"}
+                  : field ? monthFields[field] : "Portada"}
               <input
                 type="file"
                 disabled={busy}
@@ -251,24 +273,20 @@ export function Compose({
               </div>
             </fieldset>
           )}
-          {!kind && <fieldset className="focus-editor">
+          {!kind && (!field || field === "image") && <fieldset className="focus-editor">
             <legend>Encuadre de la portada en este dispositivo</legend>
             <img src={data.image || "/art/agua.jpg"} alt="Vista previa del encuadre" style={{objectPosition: focus.join("% ") + "%"}} />
             {["Horizontal", "Vertical"].map((label, i) => <label key={label}>{label}
               <input type="range" min="0" max="100" value={focus[i]} onChange={e => moveFocus(i, Number(e.target.value))} />
             </label>)}
           </fieldset>}
-          {kind && data.image && (
-            <img
-              className="preview"
-              alt="Fotografía seleccionada"
-              src={data.image}
-            />
-          )}
           {data.url && <audio controls src={data.url} />}
-          <button onClick={close} disabled={busy}>
-            Listo
-          </button>
+          {field !== "blocks" && <div className={preview || field === "image" ? "photo-finish" : undefined}>
+            {preview && <img className="preview" alt={photoField ? monthFields[photoField] : "Fotografía seleccionada"} src={preview} />}
+            <button onClick={close} disabled={busy || (kind === "memory" && (!data.image || !data.date))}>
+              Listo
+            </button>
+          </div>}
         </>
       )}
     </article>

@@ -32,17 +32,18 @@ export function Drafts({ user }: { user: string }) {
   async function copy(d: Draft) {
     try {
       const path = d.path.split("/items/")[0];
-      await api<Board>(path);
+      const board = await api<Board>(path, "GET", undefined, d.user);
       const item = {
         ...d,
         kind: d.kind || "page",
         version: 0,
+        resetVersion: board.resetVersion,
         content: {
           ...d.content,
           title: (d.content.title || "Borrador") + " (copia)",
         },
       };
-      await api(path + "/items/" + crypto.randomUUID(), "PUT", item);
+      await api(path + "/items/" + crypto.randomUUID(), "PUT", item, d.user);
       await notebook.drafts.delete(d.key);
       await load();
       setMsg("Copia guardada en el mes.");
@@ -53,7 +54,7 @@ export function Drafts({ user }: { user: string }) {
   return (
     <article className="sheet">
       <h1>Borradores locales</h1>
-      {!rows.length && <p>No hay borradores locales.</p>}
+      {!rows.length && <p className="empty">No hay borradores locales.</p>}
       {rows.map((d) => (
         <section className="card" key={d.key}>
           <h2>{d.content.title || "Sin título"}</h2>

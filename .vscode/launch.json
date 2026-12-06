@@ -4,7 +4,7 @@
         {
             "type": "java",
             "request": "launch",
-            "name": "Entre días - Spring Boot",
+            "name": "Vala - Spring Boot",
             "mainClass": "co.entredias.Diario",
             "cwd": "${workspaceFolder}/backend",
             "console": "integratedTerminal"

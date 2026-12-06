@@ -10,7 +10,7 @@ if($RestaurarEn){
  & "$pg/pg_restore.exe" @conn -d $RestaurarEn --single-transaction --exit-on-error $Archivo
 }else{
  if(Test-Path $Archivo){throw 'El archivo de destino ya existe.'}
- & "$pg/pg_dump.exe" @conn -Fc -f $Archivo entre_dias
+ & "$pg/pg_dump.exe" @conn -Fc --exclude-table-data=public.spring_session --exclude-table-data=public.spring_session_attributes -f $Archivo entre_dias
 }
 if($LASTEXITCODE){throw 'La operación de copia falló.'}
 

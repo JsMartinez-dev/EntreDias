@@ -1,11 +1,14 @@
-import { useState } from "react";
-import { Brand } from "./Brand";
+import { useEffect, useState } from "react";
+import { logo } from "./Brand";
 import { api, HttpError } from "./data";
 export function Auth({ ready }: { ready: (id: string) => void }) {
   const [mode, modeSet] = useState("login"),
     [err, errSet] = useState(""),
     [busy, busySet] = useState(false),
     [result, setResult] = useState<any>();
+  useEffect(() => {
+    document.title = (result ? "Llave de recuperación" : mode === "login" ? "Iniciar sesión" : mode === "register" ? "Crear cuenta" : "Recuperar acceso") + " · Vala";
+  }, [mode, result]);
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.currentTarget));
@@ -28,9 +31,8 @@ export function Auth({ ready }: { ready: (id: string) => void }) {
   return (
     <main className="auth">
       <section className="album">
-        <Brand />
         <div className="album-photo">
-          <img src="/art/mar.jpg" alt="Atardecer junto al mar" />
+          <img src={logo} alt="Vala · Tu vida merece ser recordada" width="1254" height="1254" />
         </div>
       </section>
       <section className="access">

@@ -44,8 +44,8 @@ Ninguna
 
 ## 4. Preguntas para validar con Valentina
 
-**P-00-01. ¿El nombre Entre días es definitivo?**
-- Entre días es el nombre de esta entrega.
+**P-00-01. ¿El nombre Vala es definitivo?**
+- Vala es el nombre de esta entrega.
 
 **P-00-02. ¿El presupuesto mensual máximo es cero o aceptan un pequeño coste?**
 - Instancia local sin servicios de pago. Un despliegue facturable requiere una decisión independiente.

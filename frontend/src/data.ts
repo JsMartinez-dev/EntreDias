@@ -8,7 +8,16 @@ export type Kind =
   | "learning"
   | "goal"
   | "page";
+export const monthFields = {
+  title: "Título", text: "Descripción", quote: "Frase del mes", image: "Portada",
+  polaroidImage: "Foto pegada", reflectionImage: "Foto de la reflexión",
+  blocks: "Mi diario", reflectionText: "Así se sintió este mes",
+} as const;
+export type MonthField = keyof typeof monthFields;
 export type Content = {
+  polaroidImage?: string;
+  reflectionImage?: string;
+  reflectionText?: string;
   title?: string;
   text?: string;
   date?: string;
@@ -25,9 +34,9 @@ export type Item = {
   version: number;
   content: Content;
 };
-export type Board = { version: number; content: Content; items: Item[] };
+export type Board = { version: number; resetVersion?: number; content: Content; items: Item[] };
 export const names: Record<Kind, string> = {
-  entry: "Escritos",
+  entry: "Mi diario",
   memory: "Recuerdos",
   photo: "Fotografías",
   track: "Mi playlist",
@@ -60,6 +69,8 @@ export class HttpError extends Error {
   }
 }
 export let expectedOwner = "";
+export const sessionChannel = typeof BroadcastChannel === "undefined"
+  ? null : new BroadcastChannel("entre-dias-session");
 export function setOwner(id: string) {
   expectedOwner = id;
 }
@@ -67,19 +78,32 @@ export async function api<T = any>(
   path: string,
   method = "GET",
   data?: unknown,
+  owner = expectedOwner,
+  signal?: AbortSignal,
 ): Promise<T> {
   const upload = data instanceof FormData;
+  const publicPath = ["/register", "/login", "/recover", "/health", "/me"].includes(path);
+  if (owner !== expectedOwner || (!publicPath && !owner)) throw new HttpError(401);
   const res = await fetch("/api/v1" + path, {
+    signal,
     method,
     headers: {
       "X-Entre-Dias": "journal",
-      ...(expectedOwner ? { "X-Journal-Owner": expectedOwner } : {}),
+      ...(owner ? { "X-Journal-Owner": owner } : {}),
       ...(!upload && data ? { "Content-Type": "application/json" } : {}),
     },
     body: data ? (upload ? data : JSON.stringify(data)) : undefined,
   });
-  if (!res.ok) throw new HttpError(res.status);
+  if (owner && owner !== expectedOwner) throw new HttpError(401);
+  if (!res.ok) {
+    if (res.status === 401 && owner) window.dispatchEvent(new Event("journal-session-ended"));
+    throw new HttpError(res.status);
+  }
   const text = await res.text();
+  if (owner !== expectedOwner) throw new HttpError(401);
+  if (method === "POST" && ["/login", "/register", "/logout"].includes(path)) {
+    sessionChannel?.postMessage("changed");
+  }
   return (text ? JSON.parse(text) : undefined) as T;
 }
 export async function upload(file: File) {
@@ -92,6 +116,9 @@ export const localDate = () =>
     new Date(),
   );
 export type Draft = {
+  field?: MonthField;
+  original?: Content[MonthField];
+  resetVersion?: number;
   key: string;
   user: string;
   path: string;
@@ -121,29 +148,40 @@ export async function sendDraft(key: string, user: string) {
     if (user !== expectedOwner) throw new HttpError(401);
     let version: number;
     try {
-      version = await api(d.path, "PUT", d);
+      if (d.field) {
+        const board = await api<Board>(d.path, "GET", undefined, user);
+        if ((board.resetVersion ?? 0) !== (d.resetVersion ?? 0)) throw new HttpError(409);
+        const value = d.content[d.field];
+        if (sameContent(board.content[d.field], value)) version = board.version;
+        else {
+          if (board.version !== d.version && !sameContent(board.content[d.field], d.original)) throw new HttpError(409);
+          version = await api(d.path, "PUT", {
+            version: board.version, resetVersion: d.resetVersion, content: {...board.content, [d.field]: value},
+          }, user);
+        }
+      } else version = await api(d.path, "PUT", d, user);
     } catch (e) {
       if (!(e instanceof HttpError) || e.status !== 409) throw e;
       const boardPath = d.path.split("/items/")[0],
-        board: Board = await api(boardPath);
+        board: Board = await api(boardPath, "GET", undefined, user);
       const current = d.kind
         ? board.items.find((i) => d.path.endsWith("/" + i.id))
         : board;
-      if (
-        !current ||
-        JSON.stringify(sort(current.content)) !==
-          JSON.stringify(sort(d.content))
-      )
-        throw e;
+      if (!current || (board.resetVersion ?? 0) !== (d.resetVersion ?? 0)
+          || (d.field ? !sameContent(board.content[d.field], d.content[d.field])
+                      : !sameContent(current.content, d.content))) throw e;
       version = current.version;
     }
     await notebook.transaction("rw", notebook.drafts, async () => {
       const latest = await notebook.drafts.get(key);
       if (latest?.token === d.token) await notebook.drafts.delete(key);
-      else if (latest) await notebook.drafts.update(key, { version });
+      else if (latest) await notebook.drafts.update(key, { version, original: d.field ? d.content[d.field] : undefined });
     });
     return version;
   });
+}
+function sameContent(a: unknown, b: unknown) {
+  return JSON.stringify(sort(a)) === JSON.stringify(sort(b));
 }
 export async function flush(user: string) {
   const failures = await Promise.allSettled(

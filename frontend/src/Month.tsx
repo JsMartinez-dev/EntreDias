@@ -1,29 +1,22 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import {
   BookOpen, Camera, Check, ChevronLeft, ChevronRight, Heart, Image as ImageIcon,
   Pencil, Play, Sparkles, Sprout, Target, Trash2,
 } from "lucide-react";
-import { api, months, names, notebook, sendDraft, serial, type Content, type Kind, type Board, type Item } from "./data";
+import { monthFields, type MonthField, api, months, names, notebook, sendDraft, serial, type Content, type Kind, type Board, type Item } from "./data";
 import { Compose } from "./Compose";
+import { BackButton } from "./BackButton";
 import { coverFocusKey, readFocus } from "./coverFocus";
 import Magnet from "./Magnet";
 import { Playlist, type Playback } from "./Playlist";
-import { useNavigate } from "react-router-dom";
+import { Memories } from "./Memories";
+import { useLocation, useNavigate } from "react-router-dom";
 
 const shortcuts = [
   ["favorite", "Favoritos", Heart], ["memory", "Recuerdos", Camera],
   ["entry", "Diario", BookOpen], ["learning", "Aprendizajes", Sprout],
   ["goal", "Objetivos", Target], ["summary", "Resumen", Sparkles],
 ] as const;
-const order: Kind[] = [
-  "favorite",
-  "memory",
-  "entry",
-  "learning",
-  "goal",
-  "photo",
-  "track",
-];
 function images(items: Item[]) {
   const result = new Set<string>();
   function walk(node: any) {
@@ -58,52 +51,99 @@ export function Month({
   notify: (s: string) => void;
 }) {
   const go = useNavigate();
+  const { state } = useLocation();
   const base = "/" + y + "/" + m,
     server = "/boards" + base,
     items = board.items;
-  const [quick, setQuick] = useState(false);
   const [saving, setSaving] = useState(false);
   const list = (k: Kind) => items.filter((i) => i.kind === k);
   const visit = (s: string) => go(base + "/" + s);
   const open = (i: Item) => visit(i.kind + "/" + i.id);
   const newItem = (k: Kind) => visit(k + "/" + crypto.randomUUID());
+  const editIntention = (id: string) => go(base + "/goal/" + id, {state: {fromIntentions: true}});
   const month = months[m - 1],
     title = board.content.title || month + ", " + y;
   const kind = section as Kind,
     edit = section === "edit",
     isKind = Object.hasOwn(names, section || "");
   const current = items.find((i) => i.id === id && i.kind === kind);
-  const destroy = async (i?: Item) => {
+  const diary = section === "entry";
+  const period = String(y).padStart(4, "0") + "-" + String(m).padStart(2, "0");
+  const destroy = async (i: Item) => {
     if (
       !confirm(
         "¿Enviar " +
-          (i?.content.title || "este contenido") +
+          (i.content.title || "este contenido") +
           " a la papelera por siete días?",
       )
     )
       return;
     try {
-      await api(i ? "/items/" + i.id : server, "DELETE");
-      if (i) reload();
-      else go("/" + y);
+      await api("/items/" + i.id, "DELETE");
+      reload();
     } catch (e) {
       notify((e as Error).message);
     }
   };
-  if (edit || (isKind && id))
+  async function clearMonth() {
+    if (saving || !confirm("¿Eliminar definitivamente todo el contenido de este mes, incluida la papelera del mes? El mes seguirá disponible para empezar de nuevo.")) return;
+    setSaving(true);
+    try {
+      await serial(() => api(server + "/content?version=" + board.version, "DELETE", undefined, user));
+      if (items.some(item => item.id === player.current?.id)) player.close();
+      reload();
+      await notebook.drafts.where("user").equals(user).filter(d =>
+        (d.path === server || d.path.startsWith(server + "/")) &&
+        (d.resetVersion ?? 0) <= (board.resetVersion ?? 0)
+      ).delete();
+      notify("Contenido del mes eliminado.");
+    } catch (e) {
+      notify((e as Error).message);
+      reload();
+    } finally {
+      setSaving(false);
+    }
+  }
+  async function saveReflection(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (saving) return;
+    const reflectionText = String(new FormData(event.currentTarget).get("reflection") ?? "").trim();
+    if (reflectionText === (board.content.reflectionText ?? "")) return;
+    setSaving(true);
+    const token = crypto.randomUUID(), key = user + server + ":" + token;
+    try {
+      await notebook.drafts.put({ key, user, token, path: server, field: "reflectionText",
+        original: board.content.reflectionText, content: {reflectionText},
+        version: board.version, resetVersion: board.resetVersion });
+      await serial(() => sendDraft(key, user));
+      reload();
+      notify("Reflexión guardada.");
+    } catch (e) {
+      notify((e as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  }
+  if (edit || diary || (isKind && id))
     return (
       <Compose
-        key={base + section + id}
+        field={diary ? "blocks" : edit ? (id && Object.hasOwn(monthFields,id) ? id as MonthField : "title") : undefined}
+        key={base + section + id + ":" + (board.resetVersion ?? 0)}
         user={user}
-        month={String(y).padStart(4, "0") + "-" + String(m).padStart(2, "0")}
-        path={edit ? server : server + "/items/" + id}
-        kind={edit ? undefined : kind}
-        version={edit ? board.version : current?.version || 0}
-        initial={edit ? board.content : current?.content || {}}
-        pictures={images(items)}
+        month={period}
+        path={edit || diary ? server : server + "/items/" + id}
+        kind={edit || diary ? undefined : kind}
+        version={edit || diary ? board.version : current?.version || 0}
+        resetVersion={board.resetVersion}
+        initial={edit || diary ? board.content : current?.content || {}}
+        starterBlocks={diary && !board.content.blocks ? list("entry").reverse().flatMap(({content}) => [
+          ...(content.title ? [{type:"heading", props:{level:2}, content:content.title}] : []),
+          ...(content.blocks ?? (content.text ? [{type:"paragraph", content:content.text}] : [])),
+        ]) : undefined}
+        pictures={images([{id:"diary",kind:"entry",version:board.version,content:board.content}, ...items])}
         back={() => {
           reload();
-          go(edit ? base : base + "/" + kind);
+          go(edit || diary || (kind === "goal" && state?.fromIntentions) ? base : base + "/" + kind);
         }}
       />
     );
@@ -129,15 +169,15 @@ export function Month({
   if (section === "summary")
     return (
       <article className="sheet">
-        <button className="plain" onClick={() => go(base)}>
-          Volver al mes
-        </button>
+        <BackButton onClick={() => go(base)} />
         <h1>Así se sintió {month.toLowerCase()}</h1>
         {board.content.quote && <p>{board.content.quote}</p>}
         <div className="stats">
           {Object.entries(names).map(([k, label]) => (
             <div key={k}>
-              <strong>{list(k as Kind).length}</strong>
+              <strong>{k === "entry"
+                ? Number(Boolean(board.content.blocks?.length || list("entry").length))
+                : list(k as Kind).length}</strong>
               {label}
             </div>
           ))}
@@ -147,7 +187,6 @@ export function Month({
           {list("goal").length} intenciones cumplidas.
         </p>
         {([
-          ["memory", "Guardar un recuerdo"],
           ["learning", "Añadir aprendizaje"],
           ["favorite", "Añadir favorito"],
         ] as const).map(([k, action]) => (
@@ -158,12 +197,13 @@ export function Month({
         ))}
       </article>
     );
+  if (section === "memory")
+    return <Memories key={base} items={list("memory")} back={() => go(base)} add={() => newItem("memory")}
+      edit={open} remove={destroy} />;
   if (isKind)
     return (
       <article className="sheet">
-        <button className="plain" onClick={() => go(base)}>
-          Volver al mes
-        </button>
+        <BackButton onClick={() => go(base)} />
         <div className="row">
           <h1>{names[kind]}</h1>
           <button onClick={() => newItem(kind)}>
@@ -217,11 +257,10 @@ export function Month({
       </article>
     );
   const photos = list("photo").filter(i => i.content.image);
-  const gallery = photos.length > 3 ? photos.slice(1,4) : photos;
+
   const coverFocus = readFocus(coverFocusKey(user, server, board.content.image));
   const playlistName = "Mi playlist de " + month.toLowerCase();
   const favorite = list("favorite").find(i => i.content.category === "Playlist" && i.content.title === playlistName);
-  const passage = list("memory").find(i => i.content.text?.trim()) || list("learning").find(i => i.content.text?.trim());
   const adjacent = (offset: number) => {
     const target = m + offset;
     if (target >= 1 && target <= 12) return "/" + y + "/" + target;
@@ -235,7 +274,8 @@ export function Month({
     const path = server + "/items/" + (item?.id || crypto.randomUUID());
     const token = crypto.randomUUID(), key = user + path + ":" + token;
     try {
-      await notebook.drafts.put({key, user, path, token, kind, content, version: item?.version || 0});
+      await notebook.drafts.put({key, user, path, token, kind, content,
+        version: item?.version || 0, resetVersion: board.resetVersion});
       await serial(() => sendDraft(key,user));
       reload();
     } catch (error) {
@@ -246,13 +286,13 @@ export function Month({
     <>
       <div className="cover month-cover">
         <img src={board.content.image || "/art/agua.jpg"} alt="" style={{objectPosition: coverFocus.join("% ") + "%"}} />
-        <button className="light" onClick={() => visit("edit")}><ImageIcon />Cambiar portada</button>
+        <button className="light" onClick={() => visit("edit/image")}><ImageIcon />Cambiar portada</button>
       </div>
       <div className="titlebar">
         <img src="/art/lirio.jpg" alt="" />
         <div className="month-title">
-          <h1>{title}</h1>
-          <button className="dedication" onClick={() => visit("edit")}>{board.content.text || "Añadir una descripción"} <Heart /></button>
+          <h1>{title} <button className="edit-title icon" aria-label="Editar título" onClick={() => visit("edit/title")}><Pencil /></button></h1>
+          <button className="dedication" onClick={() => visit("edit/text")}>{board.content.text || "Añadir una descripción"} <Heart /></button>
         </div>
         <div className="month-switch" aria-label="Navegación mensual">
           <button className="icon" aria-label="Mes anterior" disabled={!adjacent(-1)} onClick={() => go(adjacent(-1)!)}><ChevronLeft /></button>
@@ -262,17 +302,31 @@ export function Month({
       </div>
       <div className="dashboard">
         <aside className="keepsakes">
-          <button className="polaroid-stack" aria-label="Abrir fotografías del mes" onClick={() => visit("photo")}>
-            <span className="polaroid"><img alt="" src={photos[0]?.content.image || "/art/mar.jpg"} /><img className="pencil-heart" alt="" src="/art/corazon.svg" /></span>
+          <button className="polaroid-stack" aria-label="Cambiar foto pegada" onClick={() => visit("edit/polaroidImage")}>
+            <span className="polaroid"><img alt="" src={board.content.polaroidImage || photos[0]?.content.image || "/art/mar.jpg"} /><img className="pencil-heart" alt="" src="/art/corazon.svg" /></span>
           </button>
+          <button className="text-link photo-library" onClick={() => visit("photo")}>Fotografías del mes</button>
           <section className="intentions">
             <h2><Target />Intenciones del mes</h2>
-            {list("goal").slice(0,5).map(i => <label className="intention" key={i.id}>
-              <input type="checkbox" checked={!!i.content.done} disabled={saving}
-                onChange={() => saveItem("goal", {...i.content, done: !i.content.done}, i)} /><span aria-hidden="true"><Check /></span>{i.content.title || "Sin título"}
-            </label>)}
-            {!list("goal").length && <button className="text-link" onClick={() => newItem("goal")}>Añadir intención</button>}
-            {list("goal").length > 5 && <button className="text-link" onClick={() => visit("goal")}>Ver todas las intenciones</button>}
+            {list("goal").slice(0, 5).map(i => (
+              <div className="intention-row" key={i.id}>
+                <label className="intention">
+                  <input type="checkbox" checked={!!i.content.done} disabled={saving}
+                    onChange={() => saveItem("goal", {...i.content, done: !i.content.done}, i)} />
+                  <span aria-hidden="true"><Check /></span>
+                  {i.content.title || "Sin título"}
+                </label>
+                <button type="button" className="icon" disabled={saving}
+                  aria-label={`Editar intención: ${i.content.title || "Sin título"}`}
+                  onClick={() => editIntention(i.id)}>
+                  <Pencil aria-hidden="true" />
+                </button>
+              </div>
+            ))}
+            <div className="intention-actions">
+              <button className="text-link" onClick={() => editIntention(crypto.randomUUID())}>Añadir intención</button>
+              {list("goal").length > 5 && <button className="text-link" onClick={() => visit("goal")}>Ver todas las intenciones</button>}
+            </div>
           </section>
         </aside>
         <div className="maincol">
@@ -281,7 +335,7 @@ export function Month({
               saved={!!favorite} favorite={() => favorite ? open(favorite) : saveItem("favorite", {
                 title: playlistName, category: "Playlist", date: String(y).padStart(4,"0") + "-" + String(m).padStart(2,"0") + "-01",
               })} />
-            <button className="quote-paper" onClick={() => visit("edit")}>
+            <button className="quote-paper" onClick={() => visit("edit/quote")}>
               <span>{board.content.quote ? "“" + board.content.quote + "”" : "Añadir una frase al mes"}</span>
               <img src="/art/flores-secas.webp" alt="" />
             </button>
@@ -294,20 +348,19 @@ export function Month({
           <section className="reflection">
             <div className="reflection-copy">
               <h2><Pencil />Así se sintió este mes</h2>
-              {passage ? <button className="excerpt" onClick={() => open(passage)}>{passage.content.text}</button> :
-                <button className="text-link" onClick={() => visit("summary")}>Ver resumen del mes</button>}
-              <img src="/art/hortensia.webp" alt="" />
+              <form className="reflection-form" onSubmit={saveReflection} key={base + ":" + (board.resetVersion ?? 0)}>
+                <textarea name="reflection" aria-label="Reflexión del mes" placeholder="¿Cómo se sintió este mes?"
+                  maxLength={500} rows={4} defaultValue={board.content.reflectionText || ""} />
+                <button type="submit" className="light" disabled={saving}>Guardar reflexión</button>
+              </form>
             </div>
             <div className="journal-photos">
-              {gallery.map(i => <button key={i.id} onClick={() => open(i)}><img src={i.content.image} alt={i.content.title || "Fotografía"} /></button>)}
-              {!photos.length && <button className="add-photo" onClick={() => newItem("photo")}><Camera />Elegir una fotografía</button>}
+              <button className="reflection-photo" aria-label="Cambiar foto de la reflexión" onClick={() => visit("edit/reflectionImage")}>
+                <img src={board.content.reflectionImage || "/art/ventana.webp"} alt="" /><span><Camera /> Cambiar foto</span>
+              </button>
             </div>
           </section>
-          <div className="duo recent">
-            <section><h2>Escritos recientes</h2>{prev("entry","Escribir en mi diario")}<button className="text-link" onClick={() => visit("entry")}>Escritos</button></section>
-            <section><h2>Recuerdos destacados</h2>{prev("memory","Guardar un recuerdo")}</section>
-          </div>
-          <div className="row wrap">
+          <div className="row wrap month-actions">
             {list("page").map((i) => (
               <button className="light" key={i.id} onClick={() => open(i)}>
                 {i.content.title || "Página personal"}
@@ -316,24 +369,11 @@ export function Month({
             <button className="light" onClick={() => newItem("page")}>
               Crear página personal
             </button>
-          </div>
-          <div className="row wrap">
-            <button onClick={() => setQuick(!quick)}>
-              Añadir contenido
-            </button>
-            <button className="plain" onClick={() => destroy()}>
-              Enviar mes a papelera
+            <button className="plain month-trash" disabled={saving} onClick={clearMonth}>
+              <Trash2 aria-hidden="true" />
+              Eliminar contenido del mes
             </button>
           </div>
-          {quick && (
-            <div className="tiles">
-              {([...order, "page"] as Kind[]).map((k) => (
-                <button className="light" key={k} onClick={() => newItem(k)}>
-                  {names[k]}
-                </button>
-              ))}
-            </div>
-          )}
         </div>
       </div>
     </>

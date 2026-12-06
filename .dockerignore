@@ -5,4 +5,7 @@
 .git
 .runtime
 .env
+**/.env
+**/.env.*
+**/application-local.properties
 backend/src/main/resources/static

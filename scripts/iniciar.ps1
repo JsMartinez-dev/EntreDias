@@ -70,5 +70,5 @@ if(!(Ready)){
  if(!(Ready)){throw "La API no respondió. Consulta $Datos/api.log"}
 }
 if(!$SinNavegador){Start-Process $url}
-Write-Output "Entre días disponible en http://127.0.0.1:$Puerto"
+Write-Output "Vala disponible en http://127.0.0.1:$Puerto"
 

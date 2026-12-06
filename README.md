@@ -1,10 +1,14 @@
-# Entre días
+# Vala
 
 > Un espacio privado para guardar lo que fui, disfrutar lo que soy y abrazar lo que seré.
 
-**Estado.** MVP local implementado, SPEC-00 a SPEC-08.
+**Estado.** Diario multiusuario con aceptación automatizada local. Consulta los hallazgos y las validaciones pendientes antes de publicar. [Auditoría](docs/AUDIT.md) · [Plan y resultados](docs/IMPLEMENTATION_PLAN.md)
 
 ## Abrir el diario
+
+El logotipo oficial está en `frontend/public/logo/VALA-LGOO.png`. La apertura se muestra al iniciar la aplicación y preparar la sesión. Los años, las fichas y los borradores de las instalaciones anteriores siguen disponibles con sus identificadores originales.
+
+Configura DATABASE_PASSWORD en el entorno de Spring Boot y DATABASE_USER si tu rol de PostgreSQL difiere de `diario`. La guía de operación incluye los pasos para instalaciones existentes.
 
 Abre `backend` en IntelliJ IDEA y pulsa **Run** junto a `main` en `Diario.java`. Spring Boot sirve la API en el puerto 8087 y usa PostgreSQL en `localhost:5432/entre_dias`. En una terminal, ejecuta `npm run dev` desde `frontend` y abre [el diario en Vite](http://127.0.0.1:5173/).
 

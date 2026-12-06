@@ -22,3 +22,11 @@ Las fichas usan entry, memory, photo, track, favorite, learning, goal o page. El
 
 
 La definición para herramientas está en [OpenAPI 3.1](openapi.json).
+
+La portada del mes utiliza `GET /boards/{year}/{month}?overview=true`. Para fichas de escritos y páginas devuelve solo el título. El documento mensual de «Mi diario» se guarda en `content.blocks` del tablero y se lee con la ruta completa. La reflexión se guarda como `content.reflectionText` con un máximo de 500 caracteres.
+
+`DELETE /boards/{year}/{month}/content?version=...` elimina definitivamente el contenido del tablero y sus fichas activas y en papelera. El mes mantiene su identificador y permanece activo. Cada vaciado incrementa `resetVersion`, que acompaña las ediciones del mes para rechazar borradores anteriores al vaciado.
+
+Las respuestas de error de aplicación usan `application/problem+json` con `status`, `title` y `code`. Los códigos de dominio son INVALID_INPUT, UNAUTHENTICATED, FORBIDDEN, NOT_FOUND, CONFLICT, TOO_LARGE, UNSUPPORTED_MEDIA, RATE_LIMITED y STORAGE_UNAVAILABLE. Los errores de protocolo manejados por MVC llevan el código HTTP seguido de un guion bajo y el estado numérico. En las ediciones se exige una versión no negativa. Las altas de ficha admiten el mismo UUID en diarios distintos.
+
+La cookie JSESSIONID identifica una sesión compartida en PostgreSQL. La recuperación invalida las sesiones previas mediante la época de la cuenta. La lectura multimedia local admite 200 y 206. La lectura remota devuelve 307 con una URL temporal y comprueba primero la propiedad.

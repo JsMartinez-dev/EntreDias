@@ -1,4 +1,4 @@
-name: Diario
+name: Vala
 on: [push, pull_request]
 jobs:
   verificar:
@@ -11,6 +11,7 @@ jobs:
         options: --health-cmd pg_isready --health-interval 5s --health-retries 10
     env:
       DATABASE_URL: jdbc:postgresql://127.0.0.1:5432/entre_dias
+      JOURNAL_DB_TESTS: 'true'
       DATABASE_USER: diario
       DATABASE_PASSWORD: ci-test
       TEST_URL: http://127.0.0.1:5173

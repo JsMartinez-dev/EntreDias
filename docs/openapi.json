@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Entre días",
+    "title": "Vala",
     "version": "1.0.0"
   },
   "servers": [
@@ -46,6 +46,24 @@
           },
           "done": {
             "type": "boolean"
+          },
+          "category": {
+            "type": "string"
+          },
+          "quote": {
+            "type": "string"
+          },
+          "polaroidImage": {
+            "type": "string",
+            "description": "URL privada de la foto pegada del mes"
+          },
+          "reflectionImage": {
+            "type": "string",
+            "description": "URL privada de la foto de la reflexión mensual"
+          },
+          "reflectionText": {
+            "type": "string",
+            "maxLength": 500
           }
         }
       },
@@ -59,6 +77,11 @@
           "version": {
             "type": "integer",
             "minimum": 0
+          },
+          "resetVersion": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Generación del tablero. Usa el valor de la lectura para evitar reenviar borradores anteriores a un vaciado."
           },
           "kind": {
             "enum": [
@@ -79,11 +102,26 @@
       },
       "Registro": {
         "type": "object",
-        "required": ["name", "email", "password"],
+        "required": [
+          "name",
+          "email",
+          "password"
+        ],
         "properties": {
-          "name": { "type": "string", "minLength": 1, "maxLength": 100 },
-          "email": { "type": "string", "format": "email" },
-          "password": { "type": "string", "format": "password", "minLength": 10 }
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "minLength": 10
+          }
         }
       },
       "Credenciales": {
@@ -105,6 +143,240 @@
             "type": "string"
           }
         }
+      },
+      "Usuario": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "Alta": {
+        "type": "object",
+        "required": [
+          "id",
+          "recovery"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "recovery": {
+            "type": "string"
+          }
+        }
+      },
+      "Recuperacion": {
+        "type": "object",
+        "required": [
+          "recovery"
+        ],
+        "properties": {
+          "recovery": {
+            "type": "string"
+          }
+        }
+      },
+      "Salud": {
+        "type": "object",
+        "required": [
+          "ready"
+        ],
+        "properties": {
+          "ready": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Mes": {
+        "type": "object",
+        "required": [
+          "month",
+          "content",
+          "deleted_at"
+        ],
+        "properties": {
+          "month": {
+            "type": "integer"
+          },
+          "content": {
+            "$ref": "#/components/schemas/Contenido"
+          },
+          "deleted_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "Ficha": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "version",
+          "content"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "enum": [
+              "entry",
+              "memory",
+              "photo",
+              "track",
+              "favorite",
+              "learning",
+              "goal",
+              "page"
+            ]
+          },
+          "version": {
+            "type": "integer"
+          },
+          "content": {
+            "$ref": "#/components/schemas/Contenido"
+          }
+        }
+      },
+      "Tablero": {
+        "type": "object",
+        "required": [
+          "version",
+          "resetVersion",
+          "content",
+          "items"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer"
+          },
+          "resetVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "content": {
+            "$ref": "#/components/schemas/Contenido"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Ficha"
+            }
+          }
+        }
+      },
+      "Eliminado": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "year",
+          "month",
+          "content",
+          "deleted_at"
+        ],
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "year": {
+            "type": "integer"
+          },
+          "month": {
+            "type": "integer"
+          },
+          "content": {
+            "$ref": "#/components/schemas/Contenido"
+          },
+          "deleted_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "Medio": {
+        "type": "object",
+        "required": [
+          "id",
+          "url",
+          "type"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "url": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        }
+      },
+      "Problema": {
+        "type": "object",
+        "required": [
+          "title",
+          "status",
+          "code"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "code": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "parameters": {
+      "propietario": {
+        "name": "X-Journal-Owner",
+        "in": "header",
+        "description": "Cuenta esperada por la pestaña. La sesión determina la identidad.",
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "responses": {
+      "Problema": {
+        "description": "Error de la operación",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problema"
+            }
+          }
+        }
       }
     }
   },
@@ -120,10 +392,17 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": "Operación correcta"
+            "description": "Operación correcta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Salud"
+                }
+              }
+            }
           },
           "default": {
-            "description": "Error de validación, acceso o concurrencia"
+            "$ref": "#/components/responses/Problema"
           }
         },
         "security": []
@@ -132,13 +411,27 @@
     "/me": {
       "get": {
         "summary": "Consultar cuenta",
-        "parameters": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/propietario"
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Operación correcta"
+            "description": "Operación correcta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Usuario"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problema"
           },
           "default": {
-            "description": "Error de validación, acceso o concurrencia"
+            "$ref": "#/components/responses/Problema"
           }
         }
       }
@@ -159,10 +452,29 @@
         ],
         "responses": {
           "200": {
-            "description": "Operación correcta"
+            "description": "Operación correcta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Alta"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Problema"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problema"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problema"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problema"
           },
           "default": {
-            "description": "Error de validación, acceso o concurrencia"
+            "$ref": "#/components/responses/Problema"
           }
         },
         "security": [],
@@ -194,10 +506,29 @@
         ],
         "responses": {
           "200": {
-            "description": "Operación correcta"
+            "description": "Operación correcta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Usuario"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problema"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problema"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problema"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problema"
           },
           "default": {
-            "description": "Error de validación, acceso o concurrencia"
+            "$ref": "#/components/responses/Problema"
           }
         },
         "security": [],
@@ -229,10 +560,26 @@
         ],
         "responses": {
           "200": {
-            "description": "Operación correcta"
+            "description": "Operación correcta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recuperacion"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Problema"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problema"
+          },
+          "429": {
+            "$ref": "#/components/responses/Problema"
           },
           "default": {
-            "description": "Error de validación, acceso o concurrencia"
+            "$ref": "#/components/responses/Problema"
           }
         },
         "security": [],
@@ -260,14 +607,23 @@
               "type": "string",
               "const": "journal"
             }
+          },
+          {
+            "$ref": "#/components/parameters/propietario"
           }
         ],
         "responses": {
           "200": {
             "description": "Operación correcta"
           },
+          "401": {
+            "$ref": "#/components/responses/Problema"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problema"
+          },
           "default": {
-            "description": "Error de validación, acceso o concurrencia"
+            "$ref": "#/components/responses/Problema"
           }
         }
       }
@@ -275,13 +631,30 @@
     "/years": {
       "get": {
         "summary": "Listar años",
-        "parameters": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/propietario"
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Operación correcta"
+            "description": "Operación correcta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problema"
           },
           "default": {
-            "description": "Error de validación, acceso o concurrencia"
+            "$ref": "#/components/responses/Problema"
           }
         }
       }
@@ -306,14 +679,26 @@
               "type": "string",
               "const": "journal"
             }
+          },
+          {
+            "$ref": "#/components/parameters/propietario"
           }
         ],
         "responses": {
           "200": {
             "description": "Operación correcta"
           },
+          "401": {
+            "$ref": "#/components/responses/Problema"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problema"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problema"
+          },
           "default": {
-            "description": "Error de validación, acceso o concurrencia"
+            "$ref": "#/components/responses/Problema"
           }
         }
       },
@@ -327,14 +712,30 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/propietario"
           }
         ],
         "responses": {
           "200": {
-            "description": "Operación correcta"
+            "description": "Operación correcta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Mes"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problema"
           },
           "default": {
-            "description": "Error de validación, acceso o concurrencia"
+            "$ref": "#/components/responses/Problema"
           }
         }
       }
@@ -343,6 +744,12 @@
       "get": {
         "summary": "Abrir tablero",
         "parameters": [
+          {
+            "name": "overview",
+            "in": "query",
+            "description": "En la portada se omite content.blocks del tablero y las fichas entry y page solo incluyen su título. El editor usa la lectura completa.",
+            "schema": { "type": "boolean", "default": false }
+          },
           {
             "name": "year",
             "in": "path",
@@ -358,14 +765,30 @@
             "schema": {
               "type": "integer"
             }
+          },
+          {
+            "$ref": "#/components/parameters/propietario"
           }
         ],
         "responses": {
           "200": {
-            "description": "Operación correcta"
+            "description": "Operación correcta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tablero"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problema"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problema"
           },
           "default": {
-            "description": "Error de validación, acceso o concurrencia"
+            "$ref": "#/components/responses/Problema"
           }
         }
       },
@@ -396,14 +819,39 @@
               "type": "string",
               "const": "journal"
             }
+          },
+          {
+            "$ref": "#/components/parameters/propietario"
           }
         ],
         "responses": {
           "200": {
-            "description": "Operación correcta"
+            "description": "Operación correcta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problema"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problema"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problema"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problema"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problema"
           },
           "default": {
-            "description": "Error de validación, acceso o concurrencia"
+            "$ref": "#/components/responses/Problema"
           }
         },
         "requestBody": {
@@ -444,15 +892,44 @@
               "type": "string",
               "const": "journal"
             }
+          },
+          {
+            "$ref": "#/components/parameters/propietario"
           }
         ],
         "responses": {
           "200": {
             "description": "Operación correcta"
           },
+          "401": {
+            "$ref": "#/components/responses/Problema"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problema"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problema"
+          },
           "default": {
-            "description": "Error de validación, acceso o concurrencia"
+            "$ref": "#/components/responses/Problema"
           }
+        }
+      }
+    },
+    "/boards/{year}/{month}/content": {
+      "delete": {
+        "summary": "Eliminar definitivamente el contenido y conservar el mes",
+        "parameters": [
+          { "name": "year", "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "name": "month", "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "name": "version", "in": "query", "required": true, "schema": { "type": "integer", "minimum": 0 } },
+          { "$ref": "#/components/parameters/propietario" }
+        ],
+        "responses": {
+          "200": { "description": "El mes permanece disponible con el contenido vacío" },
+          "401": { "$ref": "#/components/responses/Problema" },
+          "404": { "$ref": "#/components/responses/Problema" },
+          "409": { "$ref": "#/components/responses/Problema" }
         }
       }
     },
@@ -493,14 +970,39 @@
               "type": "string",
               "const": "journal"
             }
+          },
+          {
+            "$ref": "#/components/parameters/propietario"
           }
         ],
         "responses": {
           "200": {
-            "description": "Operación correcta"
+            "description": "Operación correcta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problema"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problema"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problema"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problema"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problema"
           },
           "default": {
-            "description": "Error de validación, acceso o concurrencia"
+            "$ref": "#/components/responses/Problema"
           }
         },
         "requestBody": {
@@ -536,14 +1038,26 @@
               "type": "string",
               "const": "journal"
             }
+          },
+          {
+            "$ref": "#/components/parameters/propietario"
           }
         ],
         "responses": {
           "200": {
             "description": "Operación correcta"
           },
+          "401": {
+            "$ref": "#/components/responses/Problema"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problema"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problema"
+          },
           "default": {
-            "description": "Error de validación, acceso o concurrencia"
+            "$ref": "#/components/responses/Problema"
           }
         }
       }
@@ -551,13 +1065,30 @@
     "/trash": {
       "get": {
         "summary": "Listar papelera",
-        "parameters": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/propietario"
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Operación correcta"
+            "description": "Operación correcta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Eliminado"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problema"
           },
           "default": {
-            "description": "Error de validación, acceso o concurrencia"
+            "$ref": "#/components/responses/Problema"
           }
         }
       }
@@ -583,14 +1114,26 @@
               "type": "string",
               "const": "journal"
             }
+          },
+          {
+            "$ref": "#/components/parameters/propietario"
           }
         ],
         "responses": {
           "200": {
             "description": "Operación correcta"
           },
+          "401": {
+            "$ref": "#/components/responses/Problema"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problema"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problema"
+          },
           "default": {
-            "description": "Error de validación, acceso o concurrencia"
+            "$ref": "#/components/responses/Problema"
           }
         }
       }
@@ -623,14 +1166,26 @@
               "type": "string",
               "const": "journal"
             }
+          },
+          {
+            "$ref": "#/components/parameters/propietario"
           }
         ],
         "responses": {
           "200": {
             "description": "Operación correcta"
           },
+          "401": {
+            "$ref": "#/components/responses/Problema"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problema"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problema"
+          },
           "default": {
-            "description": "Error de validación, acceso o concurrencia"
+            "$ref": "#/components/responses/Problema"
           }
         }
       }
@@ -647,14 +1202,75 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "$ref": "#/components/parameters/propietario"
+          },
+          {
+            "name": "Range",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
           "200": {
-            "description": "Operación correcta"
+            "description": "Operación correcta",
+            "content": {
+              "image/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "audio/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "206": {
+            "description": "Segmento solicitado",
+            "content": {
+              "image/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "audio/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "307": {
+            "description": "URL temporal privada",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problema"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problema"
+          },
+          "416": {
+            "description": "Rango no disponible"
           },
           "default": {
-            "description": "Error de validación, acceso o concurrencia"
+            "$ref": "#/components/responses/Problema"
           }
         }
       }
@@ -671,14 +1287,42 @@
               "type": "string",
               "const": "journal"
             }
+          },
+          {
+            "$ref": "#/components/parameters/propietario"
           }
         ],
         "responses": {
           "200": {
-            "description": "Operación correcta"
+            "description": "Operación correcta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Medio"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problema"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problema"
+          },
+          "413": {
+            "$ref": "#/components/responses/Problema"
+          },
+          "415": {
+            "$ref": "#/components/responses/Problema"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problema"
+          },
+          "503": {
+            "$ref": "#/components/responses/Problema"
           },
           "default": {
-            "description": "Error de validación, acceso o concurrencia"
+            "$ref": "#/components/responses/Problema"
           }
         },
         "requestBody": {

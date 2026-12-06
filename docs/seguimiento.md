@@ -13,3 +13,7 @@
 | 08 | Resumen determinista a partir de las fichas activas del mes |
 
 La verificación local usa datos ficticios y PostgreSQL real. El despliegue público y la validación de la experiencia por Valentina quedan pendientes.
+
+La auditoría del 5 de diciembre distingue los flujos verificados, las pruebas con almacenamiento simulado y los requisitos operativos abiertos. [Auditoría técnica](AUDIT.md) · [Plan y evidencia de aceptación](IMPLEMENTATION_PLAN.md)
+
+Vala incorpora la apertura de marca, consultas ligeras del tablero, rangos de audio desde PostgreSQL y mantenimiento ejecutable como trabajo independiente. La verificación local incluye contenedor, proxy HTTPS y restauración entre dos buckets S3 de prueba.

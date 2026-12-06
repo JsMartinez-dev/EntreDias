@@ -1,10 +1,12 @@
-import { Heart } from "lucide-react";
+export const logo = "/logo/VALA-LGOO.png";
 
 export function Brand() {
   return (
     <div className="brand">
-      <img src="/art/rama.webp" alt="" />
-      <div><strong>Entre días <Heart aria-hidden="true" /></strong><small>Mi diario de vida</small></div>
+      <div className="brand-mark">
+        <img src={logo} alt="Vala" width="1254" height="1254" />
+      </div>
+      <p>Tu vida merece ser recordada</p>
     </div>
   );
 }

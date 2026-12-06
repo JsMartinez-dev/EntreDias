@@ -1,4 +1,4 @@
-name: Publicar imagen del diario
+name: Publicar imagen de Vala
 on: workflow_dispatch
 permissions:
   contents: read

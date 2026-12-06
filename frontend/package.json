@@ -1,8 +1,11 @@
 {
-  "name": "entre-dias",
+  "name": "vala",
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "overrides": {
+    "@blocknote/core": { "uuid": "11.1.1" }
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

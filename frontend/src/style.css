@@ -98,11 +98,6 @@ small {
   height: 1.7em;
   color: #677354;
 }
-.album .brand {
-  position: absolute;
-  top: 2.5rem;
-  left: 2.5rem;
-}
 .album-photo,
 .polaroid {
   background: #fffaf0;
@@ -122,10 +117,14 @@ small {
   left: 27%;
   transform: rotate(-4deg);
 }
+.album-photo {
+  width: min(100%, 28rem, 52svh);
+  background: #fffaf0;
+}
 .album-photo img {
-  width: clamp(160px, 23vw, 340px);
-  aspect-ratio: 4/5;
-  object-fit: cover;
+  display: block;
+  width: 100%;
+  height: auto;
 }
 .access {
   align-self: center;
@@ -365,6 +364,11 @@ code {
 .sheet > * + * {
   margin-top: 1.25rem;
 }
+.photo-finish {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+}
 .entries {
   display: grid;
   gap: 0.875rem;
@@ -490,9 +494,8 @@ code {
   .album {
     min-height: 175px;
   }
-  .album-photo {
-    display: none;
-  }
+  .auth .album { padding: 1.75rem 1rem; }
+  .album-photo { width: min(10rem, 55vw); padding: 7px 7px 18px; }
   .auth .access {
     align-self: start;
   }
@@ -528,9 +531,6 @@ code {
   }
   .player {
     flex-wrap: wrap;
-  }
-  .album .brand {
-    top: 2rem;
   }
   .entry {
     flex-wrap: wrap;

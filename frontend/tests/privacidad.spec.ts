@@ -6,15 +6,21 @@ test("aislamiento, recuperación de cuenta y medios de un escrito", async ({
 }) => {
   const headers = { "X-Entre-Dias": "journal" },
     baseURL = process.env.TEST_URL || "http://127.0.0.1:8088";
-  await request.post("/api/v1/login", {
+  const owner = await request.post("/api/v1/register", {
     headers,
-    data: { email: "lectora@example.test", password: "Solo-pruebas-2026" },
+    data: { name: "Primera lectora", email: randomUUID() + "@example.test", password: "Solo-pruebas-2026" },
   });
-  const years = await (await request.get("/api/v1/years")).json();
-  const y = years[0],
-    path = "/api/v1/boards/" + y + "/1";
+  expect(owner.ok()).toBeTruthy();
+  const y = 2030;
+  expect((await request.post("/api/v1/years/" + y, { headers })).ok()).toBeTruthy();
+  const path = "/api/v1/boards/" + y + "/1";
   const board = await (await request.get(path)).json();
-  const img = board.items.find((i: any) => i.kind === "photo").content.image;
+  const photo = await request.post("/api/v1/media", { headers, multipart: { file: {
+    name: "prueba.png", mimeType: "image/png",
+    buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a8z8AAAAASUVORK5CYII=", "base64"),
+  } } });
+  expect(photo.ok()).toBeTruthy();
+  const img = (await photo.json()).url;
   const other = await playwright.request.newContext({ baseURL });
   const email = randomUUID() + "@example.test",
     password = "Otra-prueba-2026";
@@ -108,6 +114,16 @@ test("aislamiento, recuperación de cuenta y medios de un escrito", async ({
   const range = await request.get(url, { headers: { Range: "bytes=44-144" } });
   expect(range.status()).toBe(206);
   expect((await range.body()).length).toBe(101);
+  const sharedId = path + "/items/" + entry;
+  const item = { version: 0, kind: "entry", content: { title: "Mi propia ficha" } };
+  expect((await other.put(sharedId, { headers, data: item })).status()).toBe(200);
+  expect((await request.delete(path, { headers })).ok()).toBeTruthy();
+  expect((await request.delete("/api/v1/items/" + entry, { headers })).status()).toBe(404);
+  expect((await request.post("/api/v1/trash/boards/" + y + "/1", { headers })).ok()).toBeTruthy();
+  expect((await (await request.get(path)).json()).items.find((i: any) => i.id === entry).content.blocks).toEqual(blocks);
+  const invalid = await other.put(path, { headers, data: { content: { title: "Prueba" } } });
+  expect(invalid.status()).toBe(422);
+  expect((await invalid.json()).code).toBe("INVALID_INPUT");
   const recovered = await other.post("/api/v1/recover", {
     headers,
     data: { email, password: "Nueva-clave-2026", code: recovery },

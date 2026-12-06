@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Splash } from "./Splash";
 import { createRoot } from "react-dom/client";
 import { HashRouter, useLocation, useNavigate } from "react-router-dom";
 import { QueryClient } from "@tanstack/react-query";
-import { CalendarDays, ChevronDown, ChevronRight, FilePenLine, House, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, SkipForward, Trash2, X } from "lucide-react";
+import { CalendarDays, ChevronDown, ChevronRight, FilePenLine, House, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, SkipForward, Sprout, Trash2, X } from "lucide-react";
 import { Brand } from "./Brand";
 import { useJournalAudio } from "./Playlist";
 import { Auth } from "./Access";
@@ -16,6 +17,7 @@ import {
   months,
   names,
   setOwner,
+  sessionChannel,
   type Board,
   type Kind,
 } from "./data";
@@ -28,40 +30,65 @@ function App() {
   const [user, setUser] = useState<string | null>(),
     [error, err] = useState(""),
     [attempt, retry] = useState(0);
+  const [sessionRevision, reviseSession] = useState(0);
+  const [entered, setEntered] = useState(false);
+  const finish = useCallback(() => setEntered(true), []);
+  const generation = useRef(0);
+  function lockDiary() {
+    generation.current++;
+    err("");
+    setOwner("");
+    cache.clear();
+    location.hash = "";
+    setUser(null);
+    reviseSession((value) => value + 1);
+  }
   useEffect(() => {
-    api("/me")
-      .then((me) => setUser(me.id))
+    sessionChannel?.addEventListener("message", lockDiary);
+    window.addEventListener("journal-session-ended", lockDiary);
+    return () => {
+      sessionChannel?.removeEventListener("message", lockDiary);
+      window.removeEventListener("journal-session-ended", lockDiary);
+    };
+  }, []);
+  useEffect(() => {
+    const verify = () => {
+      if (user && document.visibilityState === "visible") void api("/me").catch(() => {});
+    };
+    document.addEventListener("visibilitychange", verify);
+    return () => document.removeEventListener("visibilitychange", verify);
+  }, [user]);
+  useEffect(() => {
+    const ticket = ++generation.current;
+    const signal = AbortSignal.timeout(15000);
+    err("");
+    api<{ id: string }>("/me", "GET", undefined, "", signal)
+      .then(async me => {
+        if (generation.current !== ticket) return;
+        setOwner(me.id);
+        const years = await api<number[]>("/years", "GET", undefined, me.id, signal);
+        if (generation.current !== ticket) return;
+        cache.setQueryData([me.id, "years"], years);
+        setUser(me.id);
+      })
       .catch((e) => {
+        if (ticket !== generation.current) return;
+        setOwner("");
         if (e instanceof HttpError && e.status === 401) setUser(null);
         else err("No se pudo conectar con el diario.");
       });
+    return () => { generation.current++; };
   }, [attempt]);
-  if (user === undefined)
-    return (
-      <main className="sheet">
-        <h1>Entre días</h1>
-        {error ? (
-          <>
-            <p>{error}</p>
-            <button onClick={() => retry(attempt + 1)}>Reintentar</button>
-          </>
-        ) : (
-          <p>Abriendo el diario…</p>
-        )}
-      </main>
-    );
+  if (!entered) return <Splash ready={user !== undefined} error={error}
+    retry={() => retry(i => i + 1)} finish={finish} />;
   setOwner(user || "");
   return user ? (
     <Journal
       user={user}
-      logout={() => {
-        cache.clear();
-        location.hash = "";
-        setUser(null);
-      }}
+      logout={lockDiary}
     />
   ) : (
-    <Auth ready={setUser} />
+    <Auth key={sessionRevision} ready={setUser} />
   );
 }
 function Journal({ user, logout }: { user: string; logout: () => void }) {
@@ -71,7 +98,7 @@ function Journal({ user, logout }: { user: string; logout: () => void }) {
   const [collapsed, setCollapsed] = useState(false);
   const [years, setYears] = useState<number[]>([]),
     [boards, setBoards] = useState<any[]>([]),
-    [board, setBoard] = useState<Board>(),
+    [snapshot, setSnapshot] = useState<{ path: string; board: Board }>(),
     [trash, setTrash] = useState<any[]>([]);
   const [menu, setMenu] = useState(false),
 
@@ -88,18 +115,28 @@ function Journal({ user, logout }: { user: string; logout: () => void }) {
       setMenu(false);
     };
   const warn = (e: unknown) => err(e instanceof Error ? e.message : String(e));
+  const boardPath = "/boards" + base + (!section ? "?overview=true" : "");
+  const board = snapshot?.path === boardPath ? snapshot.board : undefined;
+  useEffect(() => {
+    const label = { papelera: "Papelera", borradores: "Borradores", nuevo: "Nuevo año" }[sy];
+    const part = section === "summary" ? "Resumen" : section === "edit" ? "Editar mes" : names[section as Kind];
+    document.title = [part, label || (m && months[m - 1] ? months[m - 1] + " " + y : y || "Mi diario"), "Vala"].filter(Boolean).join(" · ");
+  }, [sy, y, m, section]);
   useEffect(() => {
     setMenu(false);
 
     window.scrollTo(0, 0);
   }, [route]);
   useEffect(() => {
+    let live = true;
     cache
       .fetchQuery({
         queryKey: [user, "years"],
+        staleTime: refresh === 0 ? Infinity : 0,
         queryFn: () => api<number[]>("/years"),
       })
       .then(async (ys) => {
+        if (!live) return;
         setYears(ys);
         setReady(true);
         if (!location.hash && ys.length) {
@@ -109,9 +146,9 @@ function Journal({ user, logout }: { user: string; logout: () => void }) {
           const year = last ? Number(last.split("/")[1]) : current;
           const month = last ? Number(last.split("/")[2]) : now.getMonth() + 1;
           const available = ys.includes(year)
-            ? await api<any[]>("/years/" + year)
+            ? await api<any[]>("/years/" + year, "GET", undefined, user)
             : [];
-          if (!location.hash)
+          if (live && !location.hash)
             go(
               available.some((b) => b.month === month && !b.deleted_at)
                 ? "/" + year + "/" + month
@@ -119,11 +156,11 @@ function Journal({ user, logout }: { user: string; logout: () => void }) {
             );
         }
       })
-      .catch(warn);
+      .catch(e => { if (live) warn(e); });
+    return () => { live = false; };
   }, [user, refresh]);
   useEffect(() => {
     let live = true;
-    setBoard(undefined);
     setBoards([]);
     const load = async () => {
       if (sy === "papelera") {
@@ -134,11 +171,11 @@ function Journal({ user, logout }: { user: string; logout: () => void }) {
       if (!y) return;
       if (m) {
         const data = await cache.fetchQuery({
-          queryKey: [user, "board", base],
-          queryFn: () => api<Board>("/boards" + base),
+          queryKey: [user, boardPath],
+          queryFn: () => api<Board>(boardPath, "GET", undefined, user),
         });
         if (live) {
-          setBoard(data);
+          setSnapshot({path: boardPath, board: data});
           localStorage.setItem("last-" + user, base);
         }
       } else {
@@ -155,10 +192,10 @@ function Journal({ user, logout }: { user: string; logout: () => void }) {
     return () => {
       live = false;
     };
-  }, [sy, sm, refresh]);
+  }, [user, sy, sm, boardPath, refresh]);
   useEffect(() => {
     const sync = () => {
-      if (section === "edit" || id) return;
+      if (section === "edit" || section === "entry" || id) return;
       serial(() => flush(user))
         .then(reload)
         .catch(warn);
@@ -226,7 +263,7 @@ function Journal({ user, logout }: { user: string; logout: () => void }) {
         </div>
         <Brand />
         <nav aria-label="Mi diario">
-          <button className={route === "/" ? "active" : ""} onClick={() => go("/")}><House />Inicio</button>
+          <button className={route === "/" ? "active" : ""} onClick={() => go("/")}><Sprout aria-hidden="true" />Inicio</button>
           <details open className="life-tree"><summary><House />Mi vida<ChevronDown className="tree-arrow" /></summary>
           {years.map(year => (
             <details key={year} open={year === y || undefined} className="year-tree">
@@ -281,7 +318,7 @@ function Journal({ user, logout }: { user: string; logout: () => void }) {
           <article className="sheet">
             <h1>Papelera</h1>
             <p>Puedes recuperar lo que eliminaste durante siete días.</p>
-            {trash.length === 0 && <p>La papelera está vacía.</p>}
+            {trash.length === 0 && <p className="empty">La papelera está vacía.</p>}
             {trash.map((i) => (
               <div className="entry" key={i.id || i.year + "-" + i.month}>
                 <div>
@@ -349,7 +386,7 @@ function Journal({ user, logout }: { user: string; logout: () => void }) {
         ) : (
           <>
             <div className="cover" />
-            <article className="sheet">
+            <article className="sheet journal-home">
               <h1>Diario</h1>
               {ready &&
                 (!years.length ? (

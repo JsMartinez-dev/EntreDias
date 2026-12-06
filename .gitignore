@@ -3,6 +3,9 @@ dist/
 target/
 .runtime/
 .env
+.env.*
+!.env.example
+application-local.properties
 test-results/
 playwright-report/
 backend/src/main/resources/static/
